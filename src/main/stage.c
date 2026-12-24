@@ -399,9 +399,9 @@ void stage_layers(void) {
     for (n = 0; n < 0x1000; n++) {
         g_map_squares[n] = 0;
     }
-    SetDrawMode(&g_map_mode_first, 0, 0, GetTPage(0, 2, 0, 0));
-    SetDrawMode(&g_map_mode_last, 0, 0, GetTPage(0, 0, 0, 0));
-    SetDrawMode(&g_map_mode_before, 0, 0, GetTPage(0, 0, 0, 0));
+    SetDrawTPage(&g_map_mode_first, 0, 0, GetTPage(0, 2, 0, 0));
+    SetDrawTPage(&g_map_mode_last, 0, 0, GetTPage(0, 0, 0, 0));
+    SetDrawTPage(&g_map_mode_before, 0, 0, GetTPage(0, 0, 0, 0));
 }
 
 void stage_layers_only(void) {

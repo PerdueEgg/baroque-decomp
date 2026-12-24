@@ -178,7 +178,7 @@ typedef struct { unsigned addr : 24; unsigned len : 8; } P_TAG;
     (p)->u3 = (_u0) + (_w), (p)->v3 = (_v0) + (_h)
 #define setDrawPage(p, page) setlen(p, 1), ((u32 *)(p))[1] = 0xe1000000 | ((page) & 0x9ff)
 extern void SetSemiTrans(void *p, s32 on);
-extern void SetDrawMode(DR_MODE *p, s32 on_shown, s32 dither, u16 tpage);
+extern void SetDrawTPage(DR_MODE *p, s32 on_shown, s32 dither, u16 tpage);
 extern u16 GetTPage(s32 mode, s32 blend, s32 x, s32 y);
 extern u16 GetClut(s32 x, s32 y);
 

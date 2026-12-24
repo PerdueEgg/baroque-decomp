@@ -46,7 +46,7 @@ typedef struct { u8 next[3], len; u8 r, g, b, code; s16 x, y, w, h; } FadeTile;
 extern __declspec(data) struct { FadeMode mode; FadeTile tile; } g_fade_over;       /* 0x801000d4 */
 
 extern s32 int_to_fixed(s32 value);
-extern void MulMatrix0(Matrix *a, Matrix *b, Matrix *out);
+extern void CompMatrixLV(Matrix *a, Matrix *b, Matrix *out);
 extern void TransposeMatrix(Matrix *from, Matrix *to);
 extern void ClearOTagR(u32 *order, s32 count);
 extern void SetGeomScreen(s32 h);
@@ -263,7 +263,7 @@ void view_move(DrawJob *view, SVec3 *turn, Vec3 *pos) {
     m.t[0] = pos->x;
     m.t[1] = pos->y;
     m.t[2] = pos->z;
-    MulMatrix0(&view->m, &m, &g_view_moved);
+    CompMatrixLV(&view->m, &m, &g_view_moved);
     g_view_moved.t[0] >>= 6;
     g_view_moved.t[1] >>= 6;
     g_view_moved.t[2] >>= 6;

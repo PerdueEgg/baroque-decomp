@@ -16,7 +16,7 @@ extern __declspec(data) DrawJob g_view;
 extern __declspec(data) Matrix g_part_turn, g_model_turn;
 extern __declspec(data) VECTOR g_parts_at, g_eye_to_model, g_eye_at, g_eye_way, g_model_at, g_model_way;
 extern void point_transform(VECTOR *in, Matrix *m, VECTOR *out);
-extern void MulMatrix0(Matrix *a, Matrix *b, Matrix *out);
+extern void CompMatrixLV(Matrix *a, Matrix *b, Matrix *out);
 extern void job_run(DrawJob *job, Matrix *m);
 
 #define JOB_COUNT 192
@@ -77,7 +77,7 @@ DrawJob *frame_bend(DrawJob *view, Vec3 *at, Vec3 *way) {
         job->m.m[1][0] = way->x;
         job->m.m[0][1] = way->y;
         job->m.m[1][2] = way->z;
-        MulMatrix0(&job->m, &back, &job->m);
+        CompMatrixLV(&job->m, &back, &job->m);
         job->model = 0;
         job->is_frame = 1;
         g_job_count++;
@@ -166,7 +166,7 @@ s32 model_show(DrawJob *view, TexturedModel *model, SVec3 *turn, Vec3 *pos, Vec3
             } else {
                 g_model_turn.t[0] = g_model_turn.t[1] = g_model_turn.t[2] = 0;
             }
-            MulMatrix0(&view->m, &g_model_turn, &job->m);
+            CompMatrixLV(&view->m, &g_model_turn, &job->m);
         }
         if (model) {
             radius = fixed_mul(model->radius, g_size_scale);
@@ -367,7 +367,7 @@ DrawJob *model_draw_tiled(DrawJob *view, FloorModels *model, SVec3 *turn, Vec3 *
     m.t[0] = (s32)part->x << 6;
     m.t[1] = part->y << 6;
     m.t[2] = part->z << 6;
-    MulMatrix0(&g_part_turn, &m, &m);
+    CompMatrixLV(&g_part_turn, &m, &m);
     g_parts_at.vx = g_part_turn.t[0] << 6;
     g_parts_at.vy = g_part_turn.t[1] << 6;
     g_parts_at.vz = g_part_turn.t[2] << 6;
@@ -390,7 +390,7 @@ DrawJob *model_draw_tiled(DrawJob *view, FloorModels *model, SVec3 *turn, Vec3 *
         m.t[0] = part->x << 6;
         m.t[1] = part->y << 6;
         m.t[2] = part->z << 6;
-        MulMatrix0(&g_part_turn, &m, &m);
+        CompMatrixLV(&g_part_turn, &m, &m);
         if (colors) {
             part_draw(from, part->model, &m, scale, picture, page, *colors, 0);
         } else {

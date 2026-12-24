@@ -32,7 +32,7 @@ extern __declspec(data) u8 g_death_ray_model[];
 extern void sound_play(s32 id, s32 a1, s32 a2);
 extern s32 model_show(s32 a0, void *model, SVec3 *turn, Vec3 *pos, void *scale, s16 picture, s16 page, void *colors, u16 mode);
 extern void matrix_rotation(s16 x, s16 y, s16 z, Matrix *m);
-extern void MulMatrix0(Matrix *a, Matrix *b, Matrix *out);
+extern void CompMatrixLV(Matrix *a, Matrix *b, Matrix *out);
 extern void point_transform(Vec3 *in, Matrix *m, Vec3 *out);
 extern void enemy_die(Actor *actor);
 void pillar();
@@ -509,9 +509,9 @@ void shards(Shards *self) {
             angle = (angle + self->way_b.x * 0x150) & 0xff0;
         }
         matrix_rotation(0, 0, angle, &around);
-        MulMatrix0(&around, &tilt, &all);
+        CompMatrixLV(&around, &tilt, &all);
         matrix_rotation(0, g_shake_angle, 0, &view);
-        MulMatrix0(&view, &all, &all);
+        CompMatrixLV(&view, &all, &all);
         point_transform(&way, &all, &way);
         self->speed.x = way.x;
         self->speed.y = way.y;
@@ -531,9 +531,9 @@ void shards(Shards *self) {
         matrix_rotation((random_bits() & 0xf0) + 0x100, 0, 0, &tilt);
         angle = random_bits() & 0xff0;
         matrix_rotation(0, 0, angle, &around);
-        MulMatrix0(&around, &tilt, &all);
+        CompMatrixLV(&around, &tilt, &all);
         matrix_rotation(0, g_shake_angle, 0, &view);
-        MulMatrix0(&view, &all, &all);
+        CompMatrixLV(&view, &all, &all);
         point_transform(&way, &all, &way);
         self->way_b.x = way.x;
         self->way_b.y = way.y;

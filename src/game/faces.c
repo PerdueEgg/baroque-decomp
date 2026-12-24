@@ -18,8 +18,8 @@ extern __declspec(data) ImagePlace g_image_places[];
 extern __declspec(data) Matrix g_light_colors;          /* 0x800f4b18 */
 extern __declspec(data) FaceEntry g_face_list[];        /* 0x8010018c */
 extern s32 primitives_left(void);
-extern void MulMatrix0(Matrix *a, Matrix *b, Matrix *out);
-extern void SetPolyF4(POLY_F4 *p);
+extern void CompMatrixLV(Matrix *a, Matrix *b, Matrix *out);
+extern void SetLineF3(void *p);
 extern void depth_job_add(s32 depth, void *primitive, s32 nearest);
 extern void depth_job_append(s32 depth, void *primitive, s32 nearest);
 extern POLY_GT4 *primitives_take(s32 count);
@@ -277,12 +277,12 @@ void job_run(DrawJob *job, Matrix *m) {
         shades = (Color **)job->model->shades;
     }
     matrix_scale(job->size_x, job->size_y, job->size_z, &all);
-    MulMatrix0(&job->m, &all, &all);
+    CompMatrixLV(&job->m, &all, &all);
     all.t[0] >>= 6;
     all.t[1] >>= 6;
     all.t[2] >>= 6;
     if (m) {
-        MulMatrix0(&all, m, &all);
+        CompMatrixLV(&all, m, &all);
     }
     gte_SetRotMatrix(&all);
     gte_SetTransMatrix(&all);
@@ -454,7 +454,7 @@ void job_run(DrawJob *job, Matrix *m) {
             }
             break;
         case 5:
-            SetPolyF4((POLY_F4 *)p);
+            SetLineF3(p);                       /* two lines over three corners; as long as a POLY_F4 */
             v[0].color.code = p->code;
             v[0].color.r = BYTE_OF(color, 0);
             v[0].color.g = BYTE_OF(color, 1);
