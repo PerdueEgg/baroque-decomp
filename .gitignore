@@ -1,0 +1,13 @@
+retail/
+build/
+toolchain/
+__pycache__/
+assets/
+include/card_pictures.h
+pct/
+*.bin
+*.BIN
+*.iso
+*.cue
+*.exe
+*.dll

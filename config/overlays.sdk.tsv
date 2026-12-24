@@ -1,0 +1,17 @@
+# functions of Sony's libraries inside the floor files (MOVIE only): not decompiled, like those of the main program
+0x8200d624	mdec_reset
+0x8200d714	mdec_in
+0x8200d7a4	mdec_out
+0x8200d830	mdec_in_sync
+0x8200d8c4	mdec_out_sync
+0x8200d958	mdec_status
+0x8200d970	mdec_timeout
+0x8200d9f4	DecDCTReset
+0x8200da28	DecDCTin
+0x8200daa4	DecDCTout
+0x8200dac4	DecDCTinSync
+0x8200db00	DecDCToutSync
+0x8200db3c	DecDCToutCallback
+0x8200db60	DecDCTvlc
+0x8200ded0	DecDCTvlcSize
+0x8200dee4	CdDataCallback

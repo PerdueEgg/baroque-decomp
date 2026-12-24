@@ -1,0 +1,14 @@
+diff --git a/mwccwrap.c b/mwccwrap.c
+index a1a7da5..608f9e4 100644
+--- a/mwccwrap.c
++++ b/mwccwrap.c
+@@ -355,7 +355,8 @@ static int detect_mips_version(void* plugin_main_ptr) {
+     unsigned int* p;
+     
+     if (!plugin_main_ptr) return 0;
+-    
++    /* local: the fingerprint below depends on the load address */
++    if (getenv("MWCC_MIPS_VERSION")) return atoi(getenv("MWCC_MIPS_VERSION"));
+     p = (unsigned int*)plugin_main_ptr;
+ 
+     /* Check the opcode block at offset 0x10 (p[4]) */

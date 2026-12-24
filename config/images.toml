@@ -1,0 +1,278 @@
+# One entry per code file on the disc (SLPM-86341). gp is the main program's.
+[bright]
+file = "BRIGHT.BIN"
+name = "bright.bin"
+sha256 = "2b446f3ec380015f13f643d7f9dac93d0aa4ed8f798c574328c9df9d6afbb70a"
+id = 3
+load = 0x8010e000
+gp = 0x800704e0
+flags = ["-O4", "-sdata", "8", "-Cpp_exceptions", "off", "-RTTI", "off"]
+units = [
+    { source = "src/bright/bright.c" },
+    # -sdata 0: this data sits in the overlay, not in the main program's small-data area.
+    { source = "src/bright/bright_data.c", flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+]
+
+# The main program. It is only partly in C so far: "build.py main" checks each finished function against the disc.
+[main]
+kind = "program"
+file = "SLPM_863.41"
+sha256 = "3bc48628bd87f1655f9bb2ecfe929e87487cfb060a25227fc4cb5a7226f44636"
+load = 0x80010000
+gp = 0x800704e0
+flags = ["-O4", "-sdata", "8", "-Cpp_exceptions", "off", "-RTTI", "off"]
+data = [0x8005e454, 0x80068d8c]
+data_sony = [[0x8005e8f8, 0x8005f718], [0x8006527c, 0x80067e84]]     # the library's own
+units = [
+    { source = "src/main/game.c" },
+    { source = "src/main/save.c" },
+    { source = "src/main/pad.c" },
+    { source = "src/main/file.c" },
+    { source = "src/main/math3d.c" },
+    { source = "src/main/actor.c" },
+    { source = "src/main/text.c" },
+    { source = "src/main/message.c" },
+    { source = "src/main/layer.c" },
+    { source = "src/main/item.c" },
+    { source = "src/main/screen.c" },
+    { source = "src/main/trap.c" },
+    { source = "src/main/status.c" },
+    { source = "src/main/sound.c" },
+    { source = "src/main/misc.c" },
+    { source = "src/main/draw.c" },
+    { source = "src/main/palette.c" },
+    { source = "src/main/fade.c" },
+    { source = "src/main/copy.c" },
+    { source = "src/main/world.c" },
+    { source = "src/main/sense.c" },
+    { source = "src/main/gauge.c" },
+    { source = "src/main/collide.c" },
+    { source = "src/main/combat.c" },
+    { source = "src/main/player.c" },
+    { source = "src/main/death.c" },
+    { source = "src/main/walk.c" },
+    { source = "src/main/voice.c" },
+    { source = "src/main/map.c" },
+    { source = "src/main/stage.c" },
+    { source = "src/main/picture.c" },
+    { source = "src/main/card.c" },
+    { source = "src/main/floors.c" },
+    { source = "src/main/quad.c" },
+    { source = "src/main/tiles.c" },
+    { source = "src/main/show.c" },
+    { source = "src/main/image.c" },
+    { source = "src/main/card_file.c" },
+    # nothing but tables; -sdata 0 because the symbol list says where each one is
+    { source = "src/main/data_sound.c", flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+    { source = "src/main/data_files.c", flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+    { source = "src/main/data_main.c", flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+    { source = "src/main/data_card.c", flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+    { source = "src/main/data_small.c", flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+]
+
+# What every floor has in common: making the floor, items, the menu, effects. Also only partly in C so far.
+[game]
+kind = "program"
+file = "GAME.BIN"
+sha256 = "ed583ef825f0f3a4923dc014864bed735a0bcfe3b2e55d0c47595d42b6d1b34c"
+load = 0x800cc200
+header = 0
+gp = 0x800704e0
+# The tables. What follows them in the file is room for variables, with rubbish in it.
+data = [0x800f35f4, 0x800fb050]
+flags = ["-O4", "-sdata", "8", "-Cpp_exceptions", "off", "-RTTI", "off"]
+units = [
+    { source = "src/game/generate.c" },
+    { source = "src/game/rooms.c" },
+    { source = "src/game/corridor.c" },
+    { source = "src/game/floor_draw.c" },
+    { source = "src/game/status_screen.c" },
+    { source = "src/game/bag_menu.c" },
+    { source = "src/game/item_use.c" },
+    { source = "src/game/item_effect.c" },
+    { source = "src/game/item_steps.c" },
+    { source = "src/game/parasites.c" },
+    { source = "src/game/wear.c" },
+    { source = "src/game/item_world.c" },
+    { source = "src/game/item_values.c" },
+    { source = "src/game/faces.c" },
+    { source = "src/game/scene.c" },
+    { source = "src/game/scene_models.c" },
+    { source = "src/game/bones.c" },
+    { source = "src/game/attack.c" },
+    { source = "src/game/effects.c" },
+    { source = "src/game/data_menus.c", flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+    { source = "src/game/data_items.c", flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+    { source = "src/game/data_models.c", flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+]
+
+# The 68 floor files: creatures, characters and what is special about each floor. Addresses are moved: see tools/overlays.py.
+[overlays]
+kind = "overlays"
+file = "floor files"
+load = 0x81000000
+header = 0
+gp = 0x800704e0
+flags = ["-O4", "-sdata", "8", "-Cpp_exceptions", "off", "-RTTI", "off"]
+units = [
+    # what the creatures do, look like and say: tables only
+    { source = "src/script/*.c", data = true, flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+    { source = "src/floor_data/*.c", data = true, flags = ["-O4", "-sdata", "0", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+    # worked out by hand
+    { source = "src/enemy/power.c" },
+    { source = "src/enemy/devil.c" },
+    { source = "src/enemy/reaper.c" },
+    { source = "src/enemy/hierophant.c" },
+    { source = "src/enemy/tower.c" },
+    { source = "src/enemy/lovers.c" },
+    { source = "src/enemy/koriel.c" },
+    # made from drafts, still to be gone over
+    { source = "src/enemy/alice.c" },
+    { source = "src/enemy/archangel.c" },
+    { source = "src/enemy/bagged_one.c" },
+    { source = "src/enemy/boxbearer.c" },
+    { source = "src/enemy/cursebringer.c" },
+    { source = "src/enemy/brother.c" },
+    { source = "src/enemy/absolute_god.c" },
+    { source = "src/enemy/clone_1.c" },
+    { source = "src/enemy/clone_2.c" },
+    { source = "src/enemy/clone_3.c" },
+    { source = "src/enemy/clone_4.c" },
+    { source = "src/enemy/clone_5.c" },
+    { source = "src/enemy/little.c" },
+    { source = "src/enemy/little_swarm.c" },
+    { source = "src/enemy/chariot.c" },
+    { source = "src/enemy/coffin_man.c" },
+    { source = "src/enemy/devil_b.c" },
+    { source = "src/enemy/eliza.c" },
+    { source = "src/enemy/emperor.c" },
+    { source = "src/enemy/emperor_b.c" },
+    { source = "src/enemy/empress.c" },
+    { source = "src/enemy/empress_b.c" },
+    { source = "src/enemy/fool.c" },
+    { source = "src/enemy/fool_b.c" },
+    { source = "src/enemy/sentry.c" },
+    { source = "src/enemy/hanged_man.c" },
+    { source = "src/enemy/hermit.c" },
+    { source = "src/enemy/hermit_b.c" },
+    { source = "src/enemy/hierophant_b.c" },
+    { source = "src/enemy/horned_girl.c" },
+    { source = "src/enemy/collector.c" },
+    { source = "src/enemy/judgement.c" },
+    { source = "src/enemy/judgement_b.c" },
+    { source = "src/enemy/justice.c" },
+    { source = "src/enemy/justice_b.c" },
+    { source = "src/enemy/lovers_b.c" },
+    { source = "src/enemy/magician.c" },
+    { source = "src/enemy/magician_b.c" },
+    { source = "src/enemy/mind_reader.c" },
+    { source = "src/enemy/moon.c" },
+    { source = "src/enemy/moon_b.c" },
+    { source = "src/enemy/longneck.c" },
+    { source = "src/enemy/priestess.c" },
+    { source = "src/enemy/priestess_b.c" },
+    { source = "src/enemy/reaper_b.c" },
+    { source = "src/enemy/researcher.c" },
+    { source = "src/enemy/shared.c" },
+    { source = "src/enemy/star.c" },
+    { source = "src/enemy/star_b.c" },
+    { source = "src/enemy/sun.c" },
+    { source = "src/enemy/temperance.c" },
+    { source = "src/enemy/temperance_b.c" },
+    { source = "src/enemy/angelicus.c" },
+    { source = "src/enemy/wheel.c" },
+    { source = "src/enemy/wheel_b.c" },
+    { source = "src/enemy/worker.c" },
+    { source = "src/enemy/worker_2.c" },
+    { source = "src/enemy/worker_3.c" },
+    { source = "src/enemy/worker_4.c" },
+    { source = "src/enemy/worker_5.c" },
+    { source = "src/enemy/world.c" },
+    { source = "src/enemy/world_b.c" },
+    { source = "src/floor/bf01.c" },
+    { source = "src/floor/bf02.c" },
+    { source = "src/floor/bf03.c" },
+    { source = "src/floor/bf04.c" },
+    { source = "src/floor/bf04c.c" },
+    { source = "src/floor/bf05.c" },
+    { source = "src/floor/bf05_0.c" },
+    { source = "src/floor/bf06.c" },
+    { source = "src/floor/bf06_0.c" },
+    { source = "src/floor/bf07.c" },
+    { source = "src/floor/bf07_2.c" },
+    { source = "src/floor/bf08.c" },
+    { source = "src/floor/bf09.c" },
+    { source = "src/floor/bf09_2.c" },
+    { source = "src/floor/bf10.c" },
+    { source = "src/floor/bf10f.c" },
+    { source = "src/floor/bf11.c" },
+    { source = "src/floor/bf11f.c" },
+    { source = "src/floor/bf12_1.c" },
+    { source = "src/floor/bf12_2.c" },
+    { source = "src/floor/bf12f.c" },
+    { source = "src/floor/bf13.c" },
+    { source = "src/floor/bf13f.c" },
+    { source = "src/floor/bf14.c" },
+    { source = "src/floor/bf14_0.c" },
+    { source = "src/floor/bf15.c" },
+    { source = "src/floor/bf15_0.c" },
+    { source = "src/floor/bf16.c" },
+    { source = "src/floor/bf16_0.c" },
+    { source = "src/floor/bf17.c" },
+    { source = "src/floor/bf17_0.c" },
+    { source = "src/floor/bf18.c" },
+    { source = "src/floor/bf18_0.c" },
+    { source = "src/floor/bf19.c" },
+    { source = "src/floor/bf19_0.c" },
+    { source = "src/floor/bf20.c" },
+    { source = "src/floor/bf20_0.c" },
+    { source = "src/floor/bf21.c" },
+    { source = "src/floor/bf21_2.c" },
+    { source = "src/floor/bf21_3.c" },
+    { source = "src/floor/bf22.c" },
+    { source = "src/floor/bf22s.c" },
+    { source = "src/floor/common_1.c" },
+    { source = "src/floor/common_11914.c" },
+    { source = "src/floor/common_2.c" },
+    { source = "src/floor/common_241db4.c" },
+    { source = "src/floor/common_474588.c" },
+    { source = "src/floor/common_5e5d8.c" },
+    { source = "src/floor/common_60654.c" },
+    { source = "src/floor/common_6ee198.c" },
+    { source = "src/floor/common_ee040.c" },
+    { source = "src/floor/common_f684.c" },
+    { source = "src/floor/ground00.c" },
+    { source = "src/floor/ground01.c" },
+    { source = "src/floor/ground02.c" },
+    { source = "src/floor/ground03.c" },
+    { source = "src/floor/ground04.c" },
+    { source = "src/floor/ground05.c" },
+    { source = "src/floor/ground06.c" },
+    { source = "src/floor/ground07.c" },
+    { source = "src/floor/ground_1.c" },
+    { source = "src/floor/ground_2.c" },
+    { source = "src/floor/ground_3.c" },
+    { source = "src/floor/ground_4.c" },
+    { source = "src/floor/lab.c" },
+    { source = "src/floor/movie_start.c" },
+    { source = "src/floor/movie.c" },
+    { source = "src/floor/movie_buttons.c" },
+    { source = "src/floor/movie_film.c" },
+    { source = "src/floor/movie_main.c" },
+    { source = "src/floor/stest.c" },
+    { source = "src/floor/train.c", flags = ["-O0", "-sdata", "8", "-Cpp_exceptions", "off", "-RTTI", "off"] },
+    { source = "src/floor/trn.c" },
+    { source = "src/floor/trn00.c" },
+    { source = "src/floor/trn01.c" },
+    { source = "src/floor/trn02.c" },
+    { source = "src/floor/trn_00.c" },
+    { source = "src/floor/trn_01.c" },
+    { source = "src/floor/trn_02.c" },
+    { source = "src/floor/trn_03.c" },
+    { source = "src/floor/trn_04.c" },
+    { source = "src/floor/trn_05.c" },
+    { source = "src/floor/trn_06.c" },
+    { source = "src/floor/trn_07.c" },
+    { source = "src/floor/trn_08.c" },
+    { source = "src/floor/turo.c" },
+]
