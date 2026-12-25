@@ -11,3 +11,5 @@ pct/
 *.cue
 *.exe
 *.dll
+saturn/retail/
+saturn/toolchain/

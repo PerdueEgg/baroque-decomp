@@ -39,7 +39,8 @@ The floor files: all 1,686 different functions are written; the 1,643 finished o
 **The unfinished functions were run side by side with the disc's** in an emulator, with thousands of made-up situations each, comparing memory,
 results and calls. That found two real mistakes (`attack_power`, `scene_set_depth`), now corrected; in the others no difference is left that the game could
 run into. A few were reached only in part: `contact_find` (a quarter of its code), `buttons_screen`, `item_about_draw`, `bone_fly`, `gate_double_update` (half).
-**The Saturn version** was compared for the first time: the same rooms, no Collector, another training dungeon, bigger floors, other balance ([docs/saturn.md](docs/saturn.md)).
+**The Saturn version** is compared function by function: [docs/saturn.md](docs/saturn.md) lists what is different. Those functions of it that differ are decompiled too, in [saturn/](saturn/README.md)
+(27 so far, all the same as on the disc). Only the PlayStation version is meant to be complete.
 **The PlayStation 2 remake** has all 242 items, all characters and much of the text, so the official English names are known ([docs/official-names.md](docs/official-names.md)).
 **Names:** every function has one, apart from the unused `TRAIN.BIN` and `STEST.BIN`; so does nearly all data, and the
 fields of the main structures. They come from what the code does. Fields that are set or cleared and never looked at are

@@ -1,0 +1,7 @@
+file = BF13
+bf13_square_draw = 060deb1c
+bf13_square_draw_near = 060deba8
+bf13_square_tremble_make = 060dec40
+bf13_square_tremble = 060dec64
+bf13_square_spin_make = 060decec
+bf13_square_spin = 060ded10

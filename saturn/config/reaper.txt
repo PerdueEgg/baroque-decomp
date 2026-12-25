@@ -1,0 +1,5 @@
+# BF10 and BF10F have it too
+file = BF08
+reaper_blade_thrown = 060e6320
+reaper_drip = 060e64bc
+g_thrown_blade_sizes = 060cd7ec

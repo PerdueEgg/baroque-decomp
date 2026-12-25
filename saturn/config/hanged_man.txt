@@ -1,0 +1,23 @@
+# BF11, BF12F and BF13 have the same functions at other places
+file = BF10
+hanged_man_make = 060e53c8
+hanged_man_hang = 060e5424
+hanged_man_smell_begin = 060e5434
+hanged_man_keep_height = 060e546c
+hanged_man_look_out = 060e549c
+hanged_man_wake_begin = 060e5508
+hanged_man_strike_begin = 060e5560
+hanged_man_swing = 060e5598
+hanged_man_go_begin = 060e5708
+hanged_man_go = 060e5720
+hanged_man_choose = 060e578c
+hanged_man_fall_begin = 060e580c
+hanged_man_fall = 060e5840
+hanged_man_land = 060e58ac
+hanged_man_ground_wait_begin = 060e5914
+hanged_man_ground_wait = 060e5984
+hanged_man_ground_strike_begin = 060e59f8
+hanged_man_ground_strike = 060e5a08
+hanged_man = 060e5ac0
+hanged_man_body = 060dd0d8
+hanged_man_scripts = 060dd1fc

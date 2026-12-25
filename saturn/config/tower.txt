@@ -1,0 +1,4 @@
+# BF11F, BF13 and BF13F have it too
+file = BF11
+tower_choose = 060ebc34
+tower_dust = 060ec1c0

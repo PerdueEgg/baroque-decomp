@@ -1,6 +1,6 @@
 # The Sega Saturn version next to this one
 
-First survey (2026-12-24), from the disc T-33901G V1.004. The Saturn's own code is not decompiled; it was only read next to this one's.
+First survey (2026-12-24), from the disc T-33901G V1.004. Those of the Saturn's functions that differ are decompiled in [../saturn](../saturn/README.md); the rest was read next to this one's.
 It was built with GCC for the SH-2, and is the same source for the most part: function after function has the same steps in the same order.
 
 ## What is where
@@ -23,7 +23,7 @@ other way round (big endian). Creatures: `0x0608cc78` in `BRQ.BIN`, 40 bytes eac
   `BF01` to `BF09`) and their color tables (one or a few of the 20 to 37 differ on most floors). The colors at the corners are the Saturn's 5 bits times 8. Only on the four floors
   `BF10F` to `BF13F` they were made brighter here.
 - **What the creatures do** (but see "What got lost" below): 29 of their lists of scripts have the same steps with the same speeds, turns and distances (`sat_scripts.py`). Six characters have other lines
-  to say, and six short lists are only in one of the two. (The functions that the scripts call were not compared.)
+  to say, and six short lists are only in one of the two.
 - **How the player walks**: forward 9, back 4, sideways 6 a frame, half of that when exhausted, turning 69/4096 of a circle; sliding along walls too.
 - All 242 items of this version. Their prices or sizes (`size`) are the same too.
 - The creatures 1 to 26, with the same protections.
@@ -54,6 +54,30 @@ to `TRN02` and `TRN_00` to `TRN_09`, which use the same 12 rooms, and goes 7 flo
 
 `sat_lines.py` tells for each line which file uses it.
 
+## The functions, one by one (2026-12-25)
+
+`sat_pair.py` finds for every function of `BRQ.BIN` and of the floor files its twin here (by the numbers in it, whom it calls, and its neighbors), `sat_diff2.py` compares all numbers in them.
+Of 1,977 different ones about 1,700 have a twin; in those of the creatures, floors, items and fighting no number differs that changes how the game plays, apart from what is listed here. Checked by hand
+besides: hunger and healing (one VT every 60 pictures, one HP by the recovery value), leveling, status effects, traps, the player's walk.
+So **the balance is in the tables**:
+
+| | Saturn | here |
+| --- | --- | --- |
+| Tower | 21 floors and the bottom | 31 floors and the bottom, afterwards 7, later 100 more |
+| Rooms on a floor | 4 to 14 on average | 3 to 8 |
+| Creatures' health (22 kinds, on average) | 1 | 0.79 |
+| ... defence | 1 | 1.17 |
+| ... experience for them | 1 | 1.43 |
+| Creatures on a floor at first | 7 to 13 | about one fewer on 13 of 20 floors |
+| First new creature after | 400 to 1,200 checks on most floors | 1,800 on 12 of 20 floors |
+| Things lying about | 3 to 10 | fewer on most floors |
+| Last floor before the end (`BF21`) | creatures and items | empty |
+
+(Average over the kinds, geometric. A few changed much: the World 322 HP and 22 defence there, 123 and 52 here; the Hermit 159 and 39, 57 and 55.)
+
+Smaller ones: a gift of the Boxbearer comes from lower down there (-0x1e0000, here -0x3c000); the second Priestess appears only once there; the thief shows what it carries further before it
+(0x8000, here 0x4000).
+
 ## What got lost on the way to the PlayStation (2026-12-25)
 
 A fan site (nervetower.neocities.org) names three things: small movements, sounds, and the music's transitions. All three are true. Read from both programs.
@@ -73,7 +97,7 @@ so nothing is to be seen.
 | Death's thrown blade, how it is tilted (`reaper_blade_thrown`) | `0xe40000` | `0x4000` | `0xe40` |
 | the Absolute God's feathers, how they roll | `0xa0000` + 4 x speed | `0xa000` + 4 x speed | both `>> 8` |
 
-The same squares on `BF12` are right here. Not all angles have been compared yet.
+The same squares on `BF12` are right here. All other angles in the functions that have a twin were compared: no further ones.
 
 **Sounds.** The recorded sounds are nearly all there: of 193 four are missing (one each of `SEE03` and `SEE16`, two of `SEC11`), and no call of them was found on the Saturn either. The
 notes of the played ones are the same but for 27 that were arranged anew, some with other voices. What is missing is when they are heard:
@@ -139,4 +163,4 @@ buttons, faster the further they are pressed; here L1 and R1 are on or off. Vibr
 
 One set of rooms can serve both versions. What makes them play differently is almost entirely in tables: creatures, chances, floor sizes. So
 "Saturn balance" and "PlayStation balance" can be a setting, once the five items' code is read. The light can be a setting too (above).
-Still to compare: the order of drawing, half transparent things, the functions behind the scripts, sounds, and how many frames a second each reaches.
+Still to compare: the order of drawing, half transparent things, and how many frames a second each reaches.
