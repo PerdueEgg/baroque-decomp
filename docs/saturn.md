@@ -65,6 +65,7 @@ So **the balance is in the tables**:
 | --- | --- | --- |
 | Tower | 21 floors and the bottom | 31 floors and the bottom, afterwards 7, later 100 more |
 | Rooms on a floor | 4 to 14 on average | 3 to 8 |
+| The player's health at the start | 166 | 99 |
 | Creatures' health (22 kinds, on average) | 1 | 0.79 |
 | ... defence | 1 | 1.17 |
 | ... experience for them | 1 | 1.43 |
