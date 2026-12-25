@@ -22,7 +22,7 @@ other way round (big endian). Creatures: `0x0608cc78` in `BRQ.BIN`, 40 bytes eac
 - **Everything the rooms are made of** (32 floor files, `sat_models.py`, `sat_pictures.py`): all 12,995 models corner for corner, the pictures dot for dot (except one on
   `BF01` to `BF09`) and their color tables (one or a few of the 20 to 37 differ on most floors). The colors at the corners are the Saturn's 5 bits times 8. Only on the four floors
   `BF10F` to `BF13F` they were made brighter here.
-- **What the creatures do**: 29 of their lists of scripts have the same steps with the same speeds, turns and distances (`sat_scripts.py`). Six characters have other lines
+- **What the creatures do** (but see "What got lost" below): 29 of their lists of scripts have the same steps with the same speeds, turns and distances (`sat_scripts.py`). Six characters have other lines
   to say, and six short lists are only in one of the two. (The functions that the scripts call were not compared.)
 - **How the player walks**: forward 9, back 4, sideways 6 a frame, half of that when exhausted, turning 69/4096 of a circle; sliding along walls too.
 - All 242 items of this version. Their prices or sizes (`size`) are the same too.
@@ -53,6 +53,38 @@ to `TRN02` and `TRN_00` to `TRN_09`, which use the same 12 rooms, and goes 7 flo
 - single lines of the townspeople.
 
 `sat_lines.py` tells for each line which file uses it.
+
+## What got lost on the way to the PlayStation (2026-12-25)
+
+A fan site (nervetower.neocities.org) names three things: small movements, sounds, and the music's transitions. All three are true. Read from both programs.
+
+**Movements: numbers converted by the wrong amount.** The Saturn counts angles in 1/256 of a circle with 16 binary places (a circle = `0x1000000`), this version in 1/4096.
+So an angle has to be moved down by 12 bits. In a few places it was moved down by 4, as lengths are, and only its lowest 16 bits count: nearly always a whole number of turns,
+so nothing is to be seen.
+
+| Where | Saturn | here | should be |
+| --- | --- | --- | --- |
+| Hanged Man (Hungones), swinging when he wakes and strikes (`hanged_man_swing`) | starts with `0x20000`, pull `0x5000` | the same in `0x2000`, `0x5000`, added as they are | added `>> 8` |
+| the same, swaying sideways while he comes nearer (`hanged_man_go`) | `0x10000`, `0x3000` | `0x1000`, `0x3000`, added as they are | added `>> 8` |
+| the same, bending forward when he strikes on the ground | `0x100000` | 0 | `0x100` |
+| squares of the floor `BF13` that tremble (`bf13_square_tremble`) | `0x8000`, `0x10000` | `0x800`, `0x1000` | 8, `0x10` |
+| ... that spin (`bf13_square_spin`) | `0xa0000` | `-0x6000` | `0xa0` |
+| ... that sway (`bf13_square_sway`) | `0x10000` | `0x1000` | `0x10` |
+| Death's thrown blade, how it is tilted (`reaper_blade_thrown`) | `0xe40000` | `0x4000` | `0xe40` |
+| the Absolute God's feathers, how they roll | `0xa0000` + 4 x speed | `0xa000` + 4 x speed | both `>> 8` |
+
+The same squares on `BF12` are right here. Not all angles have been compared yet.
+
+**Sounds.** The recorded sounds are nearly all there: of 193 four are missing (one each of `SEE03` and `SEE16`, two of `SEC11`), and no call of them was found on the Saturn either. The
+notes of the played ones are the same but for 27 that were arranged anew, some with other voices. What is missing is when they are heard:
+
+- **Rooms:** both have the same list of 52 sounds that belong to rooms (`g_room_sound_list`). Of the 34 pairs that give them to rooms, **six are set to nothing here**: numbers
+  7 to 10, 15 and 16 of `g_room_sound_pairs`; on the Saturn (9, 0), (0, 12), (13, 14), (15, 16), (23, 24), (25, 26). Those are two rooms each of `BF08` and `BF09`, `BF10`, and `BF12` and `BF13`.
+- **The Tower** (enemy 16) rumbles on the Saturn as long as it shakes (`0xaa7c`, every 16 frames, in `tower_choose`). Not here.
+- `0xaa2d` on `BF04` has no counterpart here yet.
+
+**Music.** On the Saturn the main program compares the music of the next floor with what plays. The same: it goes on without a break. Another: it fades out first. This version still has all of
+that (`cd_music_fade`, how = 4), but sets `g_sound_wanted` to 0 before the comparison on every floor of the tower, and stops the disc to load. So each floor starts its music from the beginning.
 
 ## Five items that were cut
 
