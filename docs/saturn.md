@@ -57,7 +57,7 @@ to `TRN02` and `TRN_00` to `TRN_09`, which use the same 12 rooms, and goes 7 flo
 ## The functions, one by one (2026-12-25)
 
 `sat_pair.py` finds for every function of `BRQ.BIN` and of the floor files its twin here (by the numbers in it, whom it calls, and its neighbors), `sat_diff2.py` compares all numbers in them.
-Of 1,977 different ones about 1,700 have a twin; in those of the creatures, floors, items and fighting no number differs that changes how the game plays, apart from what is listed here. Checked by hand
+Of 1,977 different ones about 1,560 have a certain twin; in those of the creatures, floors, items and fighting no number differs that changes how the game plays, apart from what is listed here. Checked by hand
 besides: hunger and healing (one VT every 60 pictures, one HP by the recovery value), leveling, status effects, traps, the player's walk.
 So **the balance is in the tables**:
 
@@ -69,7 +69,7 @@ So **the balance is in the tables**:
 | ... defence | 1 | 1.17 |
 | ... experience for them | 1 | 1.43 |
 | Creatures on a floor at first | 7 to 13 | about one fewer on 13 of 20 floors |
-| First new creature after | 400 to 1,200 checks on most floors | 1,800 on 12 of 20 floors |
+| First new creature after | 400 to 1,200 pictures on most floors | 1,800 on 12 of 20 floors |
 | Things lying about | 3 to 10 | fewer on most floors |
 | Last floor before the end (`BF21`) | creatures and items | empty |
 
