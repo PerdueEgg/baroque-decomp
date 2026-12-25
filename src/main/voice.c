@@ -966,7 +966,7 @@ void sequences_follow(u16 region) {
 
 /* The music: goes back to the start at the end of the piece. */
 void cd_music_check(void) {
-    u8 result[5];
+    u8 result[8];
     CdlLOC pos;
     s32 now;
     now = CdSync(1, result);
