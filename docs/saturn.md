@@ -91,8 +91,8 @@ so nothing is to be seen.
 | Hanged Man (Hungones), swinging when he wakes and strikes (`hanged_man_swing`) | starts with `0x20000`, pull `0x5000` | the same in `0x2000`, `0x5000`, added as they are | added `>> 8` |
 | the same, swaying sideways while he comes nearer (`hanged_man_go`) | `0x10000`, `0x3000` | `0x1000`, `0x3000`, added as they are | added `>> 8` |
 | the same, bending forward when he strikes on the ground | `0x100000` | 0 | `0x100` |
-| squares of the floor `BF13` that tremble (`bf13_square_tremble`) | `0x8000`, `0x10000` | `0x800`, `0x1000` | 8, `0x10` |
-| ... that spin (`bf13_square_spin`) | `0xa0000` | `-0x6000` | `0xa0` |
+| machines of the floor `BF13` that tremble (`bf13_square_tremble`) | `0x8000`, `0x10000` | `0x800`, `0x1000` | 8, `0x10` |
+| ... that spin: ventilators (`bf13_square_spin`) | `0xa0000` | `-0x6000` | `0xa0` |
 | ... that sway (`bf13_square_sway`) | `0x10000` | `0x1000` | `0x10` |
 | Death's thrown blade, how it is tilted (`reaper_blade_thrown`) | `0xe40000` | `0x4000` | `0xe40` |
 | the Absolute God's feathers, how they roll | `0xa0000` + 4 x speed | `0xa000` + 4 x speed | both `>> 8` |
@@ -102,8 +102,7 @@ The same squares on `BF12` are right here. All other angles in the functions tha
 **Sounds.** The recorded sounds are nearly all there: of 193 four are missing (one each of `SEE03` and `SEE16`, two of `SEC11`), and no call of them was found on the Saturn either. The
 notes of the played ones are the same but for 27 that were arranged anew, some with other voices. What is missing is when they are heard:
 
-- **Rooms:** both have the same list of 52 sounds that belong to rooms (`g_room_sound_list`). Of the 34 pairs that give them to rooms, **six are set to nothing here**: numbers
-  7 to 10, 15 and 16 of `g_room_sound_pairs`; on the Saturn (9, 0), (0, 12), (13, 14), (15, 16), (23, 24), (25, 26). Those are two rooms each of `BF08` and `BF09`, `BF10`, and `BF12` and `BF13`.
+- **Rooms:** both have the same list of 52 sounds that belong to rooms (`g_room_sound_list`). Of the 34 pairs that give them to rooms, **six are set to nothing here**: numbers 6 to 9, 14 and 15 of `g_room_sound_pairs`; on the Saturn (9, 0), (0, 12), (13, 14), (15, 16), (23, 24), (25, 26). Those are two rooms each of `BF08` and `BF09`, `BF10`, and `BF12` and `BF13`.
 - **The Tower** (enemy 16) rumbles on the Saturn as long as it shakes (`0xaa7c`, every 16 frames, in `tower_choose`). Not here.
 - `0xaa2d` on `BF04` has no counterpart here yet.
 
