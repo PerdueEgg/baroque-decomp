@@ -112,12 +112,16 @@ that (`cd_music_fade`, how = 4), but sets `g_sound_wanted` to 0 before the compa
 
 ## Five items that were cut
 
-聖霊偽翼 (a wing: the most HP, VT, attack and defence +2), 混沌刑具 (a torturer: shuffles the creatures of the floor), 階骨 (a bone: to the stairs), 宝骨 (a bone: to a room,
+聖霊偽翼 (a wing: 2 more HP, VT, attack, defence and critical chance), 混沌刑具 (a torturer: shuffles the creatures of the floor), 階骨 (a bone: to the stairs), 宝骨 (a bone: to a room,
 often with an item) and 箱虫 (a parasite: looks into boxes and at traps).
 
 - **On both discs their names and descriptions are in `ITEM.MSB`.**
 - On the Saturn they are also in the table of items, but all their chances of being found are 0. (Something may still give them on purpose; none was found.)
 - Here the table leaves them out, and so does the list of items (`ITEM2.MSB`): 242 items, without these. The remake does not have them either.
+- `saturn/src/cut_items.c` has the code of the first four. They are finished. The wing even belongs to a set: worn with the sword and the coat of the three elements (三属の剣, 三属のコート)
+  it adds 4 instead of 2. Nothing in the game says so.
+- 混沌刑具 also moves the player, unless he is the one who uses it: everybody but the user, creatures up to number 26, goes to another room.
+- 宝骨 goes to the first item that lies in a room one may go to, and to the way down if there is none.
 - Items that do something similar and stayed: 再階骨 (back to stairs already seen), 歩加骨 (to another room), 飛翔刑具 (sends the creatures elsewhere).
 
 So they could be brought back in the port as an extra, with the Saturn's code as the model.
@@ -128,7 +132,8 @@ So they could be brought back in the port as an extra, with the Saturn's code as
 - Which creatures live on a floor, how often, and when the next one comes was set anew for nearly every floor. The last floor before the end
   (`BF21`) has creatures and items on the Saturn and none here.
 - Creatures are balanced differently: the Hermit has 159 HP there and 57 here, but 39 defence there and 55 here; the World 322 and 123.
-- Of 198 items compared by name, 197 have other chances of being found, and 96 other values (some only because two numbers changed places).
+- Of 242 items 211 have other chances of being found. Compared field by field, only ten have other values: how often a sword or coat turns out to be sticky (`values[6]` and `values[4]`):
+  貧弱の剣 20 (here 0), 炎浄, 氷結 and 雷鳴の剣 2 (0), 嵐の剣 10 (0), 古い剣 10 (20), 双子の剣 25 (0), 干渉の剣 20 (0), バラの剣 10 (0), 皮のコート 10 (20), each of 256.
 
 ## The light: why the two look different
 

@@ -382,3 +382,21 @@ text at that place of `ETC/ALLMSG.MSB`, the conversations, which are loaded to `
 Matching instructions do not show everything. A function can be called without all that it takes, and still match: the value is in its register from
 before. On the console that works, on a PC it is lost. There were about 50 such calls; they now say what is meant with `LEFT_OUT(...)` (include/types.h), which
 the original compiler does not see. Three functions of Sony's had wrong names (`CompMatrixLV`, `SetLineF3`, `SetDrawTPage`).
+
+## Found while finishing the last ones (2026-12-25)
+
+About thirty functions that several rounds of automatic tries had left over. In nearly all of them the author had used one variable more, or had used one again, than we had:
+
+- **A value of its own for a call.** `length = -((random_bits() & 0x7c000) + 0x4000); angle += 0x400; vector_turn(&way, 0, length, 0, angle, ...)`, not all of it inside the call (`sparks`, `streak`). The same
+  variable does this job several times in a function, and sometimes one that had another job before: `at = x + y * w;` (`actor_put_in_room`).
+- **Look, then change:** `sine = side[i]; if (sine < 0) { side[i] = -sine; }`, not `side[i]` three times (the `gate_double_update` functions).
+- **Two results of one choice** go into a variable of their own: `place = nearest;` ... `place = farthest;` ... (`face_finish_shaded`).
+- `found[k] = item; k++;` and `found[k++] = item;` are different things for the compiler: only in the first one the place in the table is counted along (`justice_spoil`).
+- `if (a) { ... } else { i = 0; }` leaves a jump over nothing; `i = 0; if (a) { ... }` does not.
+- Where a text's address goes into a call, the addition belongs into the call and the number before it: `text = texts.at[n]; text_write_all(font, (u8 *)text + 0x801b6800, ...)`.
+- The order in which counters are set to 0 before a loop shows in the code (`wheel_approach`, `coffin_man_give_unknown`); it works together with the order of the declarations, so both have to be tried at once.
+- When something is read again although nothing seems to have changed it, both belong to **one structure** (`sagyob`: the notes about the Cursebringer).
+- `before.h` was missing in `rooms.c`; that was all that `square_reset_colors` needed.
+
+**`TRAIN.BIN` is done.** With `-O0` the code is the source, line by line; what was wrong were the drafts. Its calls have to have declarations with the right parameters: an angle handed over as `s16` is read
+after the other arguments, one without a declaration before them.

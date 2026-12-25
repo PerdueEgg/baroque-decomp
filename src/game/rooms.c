@@ -3,6 +3,7 @@
 /* The rooms of a floor and what is in them. */
 
 #include "bag.h"
+#include "before.h"
 
 extern s32 actor_put_in_room(Actor *actor, u16 room);
 extern void item_lie(Actor *actor);
@@ -14,34 +15,39 @@ extern __declspec(data) u32 g_colors_done[2][2];
 
 /* Takes over the corner colors of a square's model, from the changed set or its own. */
 void square_reset_colors(s32 square, s32 changed) {
-    ModelPart *part;
     u32 ***other;
     u32 **from;
     u32 **to;
     u16 parts;
+    ModelPart *part;
     u32 ***now;
     FloorModels *models;
-    u16 faces;
     u32 which;
+    u32 n;
+    u32 *a;
+    u32 *b;
+    u16 faces;
     which = square & 0x3f0000;
     if (which == 0x3f0000) {
         return;
     }
-    now = g_rooms->colors_now[which >> 16];
-    other = g_rooms->colors_from[which >> 16];
-    models = &g_floor->models_a[square & 0xff];
-    part = models->parts;
-    parts = models->count;
+    which >>= 16;
+    now = g_rooms->colors_now[which];
+    other = g_rooms->colors_from[which];
+    n = square & 0xff;
+    parts = ENTRY(FloorModels, g_floor->models_a, n, 3)->count;
+    part = ENTRY(FloorModels, g_floor->models_a, n, 3)->parts;
     do {
         faces = part->model->face_count;
-        from = part->model->shades;
         if (changed) {
             from = *other;
+        } else {
+            from = part->model->shades;
         }
         to = *now;
         do {
-            u32 *a = *from;
-            u32 *b = *to;
+            a = *from;
+            b = *to;
             from++;
             to++;
             b[0] = a[0];

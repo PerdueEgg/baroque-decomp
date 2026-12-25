@@ -1,0 +1,8 @@
+file = BRQ
+bone_restore_a_little = 06083e60
+bone_stairs_hit = 06083fd4
+go_to_the_light = 06084010
+bone_faster_steps_hit = 060840f0
+bone_treasure_hit = 06084214
+torturer_shuffle = 0608316c
+player_wing_power = 060816dc

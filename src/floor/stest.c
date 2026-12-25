@@ -41,45 +41,43 @@ void stest_4f8d0(void);
 
 void stest_4f040(s8 *to, s8 *from) {
     s32 c;
-    s32 wide;
+    u16 wide;
     while (1) {
         if ((c = *from) == 0) {
             break;
         }
         if (c >= '0' && c <= '9') {
-            wide = (u16)(c - '0' + 0x824f);
+            wide = c - '0' + 0x824f;
             *to++ = wide >> 8;
-            *to++ = wide;
+            *to++ = wide & 0xff;
         } else if (c >= 'A' && c <= 'Z') {
-            wide = (u16)(c - 'A' + 0x8260);
+            wide = c - 'A' + 0x8260;
             *to++ = wide >> 8;
-            *to++ = wide;
+            *to++ = wide & 0xff;
         } else if (c >= 'a' && c <= 'z') {
-            wide = (u16)(c - 'a' + 0x8281);
+            wide = c - 'a' + 0x8281;
             *to++ = wide >> 8;
-            *to++ = wide;
+            *to++ = wide & 0xff;
         } else if (c == ' ') {
-            wide = (u16)(c - ' ' + 0x8140);
+            wide = c - ' ' + 0x8140;
             *to++ = wide >> 8;
-            *to++ = wide;
+            *to++ = wide & 0xff;
         } else if (c == '-') {
-            wide = (u16)(c - '-' + 0x817c);
+            wide = c - '-' + 0x817c;
             *to++ = wide >> 8;
-            *to++ = wide;
+            *to++ = wide & 0xff;
         } else if (c == '+') {
-            wide = (u16)(c - '+' + 0x817b);
+            wide = c - '+' + 0x817b;
             *to++ = wide >> 8;
-            *to++ = wide;
+            *to++ = wide & 0xff;
         } else if (c & 0x80) {
-            from++;
-            *to++ = *from;
+            *to++ = *from++;
             *to++ = *from;
         } else if (c == ' ') {
             *to++ = 0x81;
             *to++ = 0x40;
         } else if (c == '@') {
-            from++;
-            *to++ = *from;
+            *to++ = *from++;
             *to++ = *from;
         } else if (c == '\n') {
             *to++ = c;
@@ -217,14 +215,17 @@ void stest_4f600(s32 line) {
         } else {
             stest_4f39c(0x60, line * 16 + 0x40, D_82050608, 0x7fff);
         }
-    } else if (TEST.bank[line] >= 0) {
-        if (TEST.bank[line] == TEST.loaded[line]) {
-            stest_4f39c(0x60, line * 16 + 0x40, D_820504d0[TEST.bank[line]].name, 0x7fff);
-        } else {
-            stest_4f39c(0x60, line * 16 + 0x40, D_820504d0[TEST.bank[line]].name, 0x3ff);
-        }
     } else {
-        stest_4f39c(0x60, line * 16 + 0x40, D_82050608, 0x7fff);
+        s32 bank = TEST.bank[line];
+        if (bank >= 0) {
+            if (bank == TEST.loaded[line]) {
+                stest_4f39c(0x60, line * 16 + 0x40, D_820504d0[TEST.bank[line]].name, 0x7fff);
+            } else {
+                stest_4f39c(0x60, line * 16 + 0x40, D_820504d0[TEST.bank[line]].name, 0x3ff);
+            }
+        } else {
+            stest_4f39c(0x60, line * 16 + 0x40, D_82050608, 0x7fff);
+        }
     }
     if (TEST.number[line] >= 0) {
         stest_4f4fc(0xd0, line * 16 + 0x40, TEST.number[line], 2, 0x7fff);
@@ -232,7 +233,8 @@ void stest_4f600(s32 line) {
         stest_4f39c(0xd0, line * 16 + 0x40, D_82050618, 0x7fff);
     }
     if (line < 6) {
-        off = (TEST.at[line].x >> 12) - 0x100;
+        off = TEST.at[line].x >> 12;
+        off -= 0x100;
         if (off == 0) {
             stest_4f39c(0x120, line * 16 + 0x40, D_82050620, 0xffff);
         } else if (off < 0) {
@@ -249,7 +251,8 @@ void stest_4f8d0(void) {
     RECT area;
     s32 i, shown;
     u16 wait, held, keys;
-    s32 repeated;
+    u16 repeated;
+    s32 bank, number;
     s16 count;
     area.x = 0;
     area.y = 0;
@@ -285,8 +288,7 @@ void stest_4f8d0(void) {
     for (i = 0; i < 7; i++) {
         stest_4f600(i);
     }
-    held = 0;
-    repeated = (u16)0;
+    repeated = held = 0;
     while (1) {
         func_80013320();
         func_80013edc(0xffff);
@@ -294,7 +296,7 @@ void stest_4f8d0(void) {
         func_8003dae0();
         if (D_800b25c8.held == held) {
             if (wait == 0) {
-                keys = (u16)repeated;
+                keys = repeated;
                 wait = 4;
             } else {
                 keys = 0;
@@ -302,8 +304,7 @@ void stest_4f8d0(void) {
             }
         } else {
             held = D_800b25c8.held;
-            keys = D_800b25c8.pressed;
-            repeated = (u16)keys;
+            keys = repeated = D_800b25c8.pressed;
             wait = 16;
         }
         if (D_800b25c8.pressed & 0x800) {
@@ -322,8 +323,9 @@ void stest_4f8d0(void) {
                 TEST.number[TEST.line] = (TEST.number[TEST.line] + 1) % 9;
                 break;
             default:
-                if (TEST.loaded[TEST.line] >= 0) {
-                    count = D_820504d0[TEST.loaded[TEST.line]].count;
+                bank = TEST.loaded[TEST.line];
+                if (bank >= 0) {
+                    count = D_820504d0[bank].count;
                     if (TEST.number[TEST.line] >= 0) {
                         TEST.number[TEST.line] = (TEST.number[TEST.line] + 1) % count;
                     } else {
@@ -335,14 +337,17 @@ void stest_4f8d0(void) {
         } else if (keys & 0x8000) {
             switch (TEST.line) {
             case 5:
-                TEST.number[TEST.line] = (TEST.number[TEST.line] + 184 - 1) % 184;
+                number = TEST.number[TEST.line] + 184;
+                TEST.number[TEST.line] = (number - 1) % 184;
                 break;
             case 6:
-                TEST.number[TEST.line] = (TEST.number[TEST.line] + 9 - 1) % 9;
+                number = TEST.number[TEST.line] + 9;
+                TEST.number[TEST.line] = (number - 1) % 9;
                 break;
             default:
-                if (TEST.loaded[TEST.line] >= 0) {
-                    count = D_820504d0[TEST.loaded[TEST.line]].count;
+                bank = TEST.loaded[TEST.line];
+                if (bank >= 0) {
+                    count = D_820504d0[bank].count;
                     if (TEST.number[TEST.line] >= 0) {
                         TEST.number[TEST.line] = (TEST.number[TEST.line] + count - 1) % count;
                     } else {

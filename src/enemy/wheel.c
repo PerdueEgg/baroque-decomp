@@ -47,8 +47,12 @@ void wheel_strike_begin(Actor *self) {
 
 void wheel_approach(Actor *self) {
     Actor *made;
-    s32 left, right, way, angle;
-    u16 n, found;
+    s32 left;
+    s32 right;
+    s32 way;
+    s32 angle;
+    u16 n;
+    u16 found;
     if (!(self->flags & HELD)) {
         if (actor_distance(self, g_actors) < 0x78000) {
             if (actor_sees_near(self, g_actors, 0x64000, 0x800)) {
@@ -60,9 +64,9 @@ void wheel_approach(Actor *self) {
                 made = actor_add(do_nothing, 1, 0);
                 if (made) {
                     made->flags |= 0x1000;
-                    left = right = 0;
                     angle = self->angle;
                     found = 0;
+                    left = right = 0;
                     self->model = &wheel_body_2;
                     for (n = 0; n < 6; n++) {
                         way = (angle + left) & 0xff0;

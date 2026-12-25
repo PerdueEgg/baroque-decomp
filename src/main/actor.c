@@ -1689,7 +1689,8 @@ s32 actor_put_in_room(Actor *actor, u16 room) {
         line = at & 0xf8;
         line += (u16)(y + (long)top_edge);
         actor_put_on_square(actor, (line << 6) + column);
-        if (square_is_free(actor, x + y * w, shape)) {
+        at = x + y * w;
+        if (square_is_free(actor, at, shape)) {
             if (skip) {
                 skip--;
             } else {

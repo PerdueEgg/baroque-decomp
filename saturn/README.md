@@ -12,8 +12,11 @@ compared with their PlayStation twins and do the same with the same numbers. Her
 | `src/floor_13.c` | the floor's squares that tremble and spin | 6 of 6 |
 | `src/tower.c` | the Tower, which rumbles | 1 of 1 |
 | `src/reaper.c` | Death's thrown blade | 1 of 1 |
+| `src/light.c`, `src/light_states.c` | how light is worked out, which gives the Saturn its look | 4 of 4 |
+| `src/cut_items.c` | four of the five items that the PlayStation version leaves out, and what they use | 7 of 7 |
+| `src/guide.c` | the voice in the training dungeon, which only the Saturn has | 34 of 34 |
 
-27 functions, 3,004 bytes, all the same as on the disc.
+72 functions, 6,636 bytes, all the same as on the disc.
 
 ## Building
 
@@ -30,4 +33,5 @@ No game data and no compiler are included.
 - Lengths have 16 binary places here and 12 there; an angle is a 32-bit number with `0x1000000` once round, there 16 bits with `0x1000`.
 - A call goes through `r0` when the function gives something back and through `r1` when it does not. So the calls tell which functions are `void`.
 - A small result is widened after the call (`extu.w`): the function is declared `u16`.
+- What several functions have in common is written out in each of them, with both branches of an `if` (a macro, not an inline function).
 - Tables that are local to a function are written out number by number on the stack: `u16 waits[13] = {9, 9, 15, ...};`.

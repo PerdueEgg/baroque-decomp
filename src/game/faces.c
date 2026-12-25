@@ -777,6 +777,7 @@ s32 face_finish_shaded(s32 turn, POLY_G4 *p, FaceVert *a, FaceVert *b, FaceVert 
     s32 depth[4];
     s32 nearest;
     s32 farthest;
+    s32 place;
     u32 *order;
     if (turn < 0) {
         order = g_scene_orders[g_order_index];
@@ -836,16 +837,16 @@ s32 face_finish_shaded(s32 turn, POLY_G4 *p, FaceVert *a, FaceVert *b, FaceVert 
             nearest = depth[3];
         }
         if (g_work_sort == 0) {
-            farthest = nearest;
+            place = nearest;
         } else if (g_work_sort == 0x400) {
-            farthest = farthest;
+            place = farthest;
         } else {
-            farthest = (depth[0] + depth[1] + depth[2] + depth[3]) >> 2;
+            place = (depth[0] + depth[1] + depth[2] + depth[3]) >> 2;
         }
         gte_strgb(&p->r3);
         if (!(g_work_flags & 0x1000)) {
-            setaddr(p, getaddr(&order[farthest]));
-            setaddr(&order[farthest], p);
+            setaddr(p, getaddr(&order[place]));
+            setaddr(&order[place], p);
             return 1;
         }
         g_work_next->primitive = (POLY_GT4 *)((u32)p | 1);
@@ -858,7 +859,7 @@ s32 face_finish_shaded(s32 turn, POLY_G4 *p, FaceVert *a, FaceVert *b, FaceVert 
                 g_work_next->depth = g_work_next[-1].depth;
             }
         } else {
-            g_work_next->depth = -farthest;
+            g_work_next->depth = -place;
         }
         g_work_next++;
         g_work_count++;

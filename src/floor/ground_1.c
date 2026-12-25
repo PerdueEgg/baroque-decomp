@@ -424,15 +424,17 @@ s32 ground_is_not_crystal_little(Actor *self) {
 
 /* Up to three items that the player does not know yet. */
 void coffin_man_give_unknown(Actor *self) {
+    u16 n;
     u16 kinds[4];
     Actor *made;
     ActorInfo *info;
     s32 up;
-    u16 n, count;
+    u16 count;
     kind_know(3584);
     actor_info(self);
     count = items_unknown_pick(3, kinds);
-    for (n = 0, up = -0x2b000; n < count; n++) {
+    up = -0x2b000;
+    for (n = 0; n < count; n++) {
         made = actor_add(coffin_man_gift_update, 0xf, 0);
         if (made) {
             item_make(made, kinds[n]);

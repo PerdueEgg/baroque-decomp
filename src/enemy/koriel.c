@@ -399,14 +399,15 @@ void koriel_item(Actor *self, Actor *other) {
 
 /* A picture thrown through the air: nine copies in a row, two of them left out in turn. JProjection */
 void koriel_projection(Actor *self) {
-    u16 gap;
-    u16 n;
     s32 x;
-    s32 y;
     s32 z;
-    s32 scale_z;
+    s32 next;
+    s32 y;
     s32 scale_x;
+    u16 gap;
     s32 scale_y;
+    s32 scale_z;
+    u16 n;
     g_angelicus_other_actor = self;
     self->model = 0;
     self->flags |= 0x1000;
@@ -423,12 +424,13 @@ void koriel_projection(Actor *self) {
             my->gun_seen = 0;
         }
         gap = my->gun_seen;
+        next = gap + 2;
         for (my->size = 0; my->size < 0xe66; my->size += 0x199) {
             self->scale_x = self->scale_y = my->size;
             self->x += my->size * 4;
             self->z -= 0x1800;
             self->y = y - (0x14000 - my->size * 30);
-            if (gap == n || gap + 2 == n) {
+            if (gap == n || next == n) {
                 if (n == 9) {
                     actor_animate(self, (s32)g_koriel_projection);
                 }

@@ -373,12 +373,14 @@ void howl_ring(Rings *self) {
 EFFECT(Streak, s32 time; s32 wait_first; s32 times; s32 color; Vec3 way;)
 void streak(Streak *self) {
     Vec3 at;
-    s32 up;
+    s32 up, way;
     Actor *owner = self->owner;
     if (!(self->state & STARTED)) {
         up = actor_middle(owner);
-        self->at.y += up + (s32)((random_bits() & 0x3000) - 0x2000);
-        self->way.x = (random_bits() & 0x3000) - 0x2000;
+        way = (random_bits() & 0x3000) - 0x2000;
+        self->at.y += way + up;
+        way = (random_bits() & 0x3000) - 0x2000;
+        self->way.x = way;
         self->way.y = 0;
         self->way.z = 0;
         self->time = 0;

@@ -14,6 +14,15 @@ typedef union Own {
 
 extern __declspec(data) u8 D_800c4f30;
 
+/* What the main program of that earlier build had there: moving something, the parts x and z of a length, a sound. */
+extern void func_8001d650(s32 length, s16 up, s16 angle, void *actor);
+extern s32 func_8001d738(s32 length, s16 up, s16 angle);
+extern s32 func_8001d7a0(s32 length, s16 up, s16 angle);
+extern void func_8004e150(Actor *actor, u16 what, s32 how);
+extern void *func_80045e04(Actor *actor);
+extern u32 func_80046f88(void);
+extern u32 func_8012a1fc(void);
+
 void train_90bc4(Actor *self);
 extern u16 D_80068dc6;
 extern u16 g_frame;
@@ -177,7 +186,6 @@ void train_90324(s32 self) {
 
 void train_90354(Train90354 *self) {
     Actor *temp_s1;
-    s32 temp_v0;
     if (!(self->state & STARTED)) {
         temp_s1 = self->owner;
         self->at.x += func_8001d738(-0xa000, 0, temp_s1->angle);
@@ -192,20 +200,20 @@ void train_90354(Train90354 *self) {
         self->state |= STARTED | MAY_END;
     }
     if (self->size.z < 0xf000) {
-        temp_v0 = self->size.z + 0xb33;
-        self->size.x = self->size.y = self->size.z = temp_v0;
-        self->at.x += self->speed.x;
-        self->at.z += self->speed.z;
-        func_80047300(self, 0, D_820a104c, &self->turn, &self->at, &self->size, (s32)(s16)self->unk5c, 0, 0, 0);
-        if (self->unk5c != 8) {
-            if (--self->unk60 == 0) {
-                self->unk5c++;
-                self->unk60 = 2;
-            }
-        }
+        self->size.x = self->size.y = self->size.z += 0xb33;
+    } else {
+        func_80046d64(self);
         return;
     }
-    func_80046d64(self);
+    self->at.x += self->speed.x;
+    self->at.z += self->speed.z;
+    func_80047300(self, 0, D_820a104c, &self->turn, &self->at, &self->size, (s32)(s16)self->unk5c, 0, 0, 0);
+    if (self->unk5c != 8) {
+        if (--self->unk60 == 0) {
+            self->unk5c++;
+            self->unk60 = 2;
+        }
+    }
 }
 
 void train_90568(Actor *self) {
@@ -254,6 +262,7 @@ void train_907ac(Actor *self) {
 
 void train_907dc(Actor *self) {
     s32 temp_v0_2;
+    s32 dy;
     if (my->unk58) {
         if (--my->unk58 == 0) {
             self->dy = -0x7000;
@@ -266,8 +275,9 @@ void train_907dc(Actor *self) {
             if (my->unk59 >= 8) {
                 func_8004ad2c(self, &D_800c4f30, 0x9800, 0x30);
             } else {
+                dy = self->dy;
                 func_8001d650(0x9800, 0, self->angle, self);
-                self->dy = self->dy;
+                self->dy = dy;
                 if (func_800392a8(self, &D_800c4f30, 0) == 0) {
                     self->x += self->dx;
                     self->z += self->dz;
@@ -302,9 +312,12 @@ void train_90a30(Actor *self) {
     }
 }
 
+/* The things that are kept for an actor were in another order then. */
+typedef struct { u8 unused_00[8]; u16 item; } OldInfo;
+
 void train_90aac(Actor *self) {
-    u8 *info = (u8 *)func_80045e04(self);
-    self->y = D_820a73e4[*(u16 *)(info + 8) - 1];
+    OldInfo *info = func_80045e04(self);
+    self->y = D_820a73e4[info->item - 1];
 }
 
 void train_90b10(Actor *self) {
@@ -373,7 +386,6 @@ void train_90d7c(Actor *self) {
 }
 
 void train_90e38(Actor *self) {
-    u16 temp_v0;
     if ((my->unk58_s32 != 0) || (self->y != 0)) {
         self->dx = func_8001d738(my->unk58_s32, 0, self->angle);
         self->dz = func_8001d7a0(my->unk58_s32, 0, self->angle);
@@ -393,9 +405,7 @@ void train_90e38(Actor *self) {
             self->flags &= ~0x20;
         }
     } else {
-        temp_v0 = self->wait - 1;
-        self->wait = temp_v0;
-        if (!(temp_v0 & 0xffff)) {
+        if (--self->wait == 0) {
             func_8004e208(self, 1);
         }
     }
@@ -412,24 +422,23 @@ void train_90f9c(Actor *self) {
 
 void train_90ff8(Actor *self) {
     u16 sp2E;
-    s32 *temp_v1;
-    s32 *var_s1;
-    u8 *temp_v0;
+    Actor *other;
+    Actor *temp_v0;
     for (sp2E = 0; sp2E < 8; sp2E++) {
-        temp_v0 = (void *)(func_80046a9c(self, train_911a8));
+        temp_v0 = (Actor *)func_80046a9c(self, train_911a8);
         if (temp_v0) {
-            ((Actor *)temp_v0)->x = (s32)self->x;
-            ((Actor *)temp_v0)->z = (s32)self->z;
+            temp_v0->x = self->x;
+            temp_v0->z = self->z;
         }
     }
     func_80013cf8(0x11d, 0x200, self);
     func_8004e150(self, D_800776f2, 1);
-    var_s1 = (void *)(&D_800c4f30);
+    other = (Actor *)&D_800c4f30;
     do {
-        if (((u32)self != (u32)var_s1) && (((Actor *)var_s1)->model != 0) && !(((Actor *)var_s1)->flags & 0x1000) && (func_8004693c(self, var_s1) < 0x64000)) {
-            func_8001aee4(self, var_s1, 0, -0x1000, 0);
+        if ((self != other) && (other->model != 0) && !(other->flags & 0x1000) && (func_8004693c(self, other) < 0x64000)) {
+            func_8001aee4(self, other, 0, -0x1000, 0);
         }
-    } while ((var_s1 += 0x20) < (s32 *)&D_800c56b0);
+    } while (++other < (Actor *)&D_800c56b0);
     func_800469b4(self);
 }
 
@@ -442,21 +451,17 @@ void train_9115c(Actor *self) {
 }
 
 void train_911a8(Train911A8 *self) {
-    Vec3 sp4C;
-    s32 sp48;
-    s32 sp44;
-    s32 sp40;
-    s32 sp3C;
-    s16 temp_s1;
-    s16 temp_s2;
-    s32 temp_v0;
+    s32 around, up;
+    Vec3 at;
+    s32 length;
+    Vec3 size;
     if (!(self->state & STARTED)) {
         self->unk5c = 0;
         self->unk64 = 0;
-        temp_s1 = func_80046f88() & 0xff0;
-        temp_s2 = func_80046f88() & 0xff0;
-        sp48 = -((func_80046f88() & 0x3c000) + 0x2000);
-        func_8001d650(sp48, temp_s2, temp_s1, self);
+        around = func_80046f88() & 0xff0;
+        up = func_80046f88() & 0xff0;
+        length = -((func_80046f88() & 0x3c000) + 0x2000);
+        func_8001d650(length, up, around, self);
         self->size.x = self->speed.x;
         self->size.y = self->speed.y;
         self->size.z = self->speed.z;
@@ -465,23 +470,19 @@ void train_911a8(Train911A8 *self) {
         self->speed.z *= 2;
         self->state |= STARTED | MAY_END;
     }
-    sp4C.z = 0x1000;
-    sp4C.y = 0x1000;
-    sp4C.x = 0x1000;
-    sp3C = self->at.x + self->speed.x;
-    sp40 = self->at.y + self->speed.y;
-    sp44 = self->at.z + self->speed.z;
-    func_80047300(self, 0, &D_80136528, &self->turn, &sp3C, &sp4C, (s32)(s16)(self->unk5c + 0x17), 2, 0, 0);
-    sp3C = self->at.x - self->speed.x;
-    sp40 = self->at.y - self->speed.y;
-    sp44 = self->at.z - self->speed.z;
-    func_80047300(self, 0, &D_80136528, &self->turn, &sp3C, &sp4C, (s32)(s16)(self->unk5c + 0x17), 2, 0, 0);
+    size.x = size.y = size.z = 0x1000;
+    at.x = self->at.x + self->speed.x;
+    at.y = self->at.y + self->speed.y;
+    at.z = self->at.z + self->speed.z;
+    func_80047300(self, 0, &D_80136528, &self->turn, &at, &size, (s32)(s16)(self->unk5c + 0x17), 2, 0, 0);
+    at.x = self->at.x - self->speed.x;
+    at.y = self->at.y - self->speed.y;
+    at.z = self->at.z - self->speed.z;
+    func_80047300(self, 0, &D_80136528, &self->turn, &at, &size, (s32)(s16)(self->unk5c + 0x17), 2, 0, 0);
     self->speed.x += self->size.x;
     self->speed.y += self->size.y;
     self->speed.z += self->size.z;
-    temp_v0 = self->unk5c + 1;
-    self->unk5c = temp_v0;
-    if (temp_v0 == 9) {
+    if (++self->unk5c == 9) {
         func_80046d64(self);
     }
 }
@@ -509,30 +510,34 @@ void train_914e4(Actor *self) {
 }
 
 void train_915c8(Actor *self) {
-    s32 temp_v0_2;
-    s32 temp_v1;
+    s32 hit;
     self->angle = func_8001d808(self, &D_800c4f30) * 0x10;
-    if (self->wait != 2) {
-        if (self->wait == 1) {
-            temp_v1 = self->dy + 0x2800;
-            self->dy = temp_v1;
-            self->y += temp_v1;
-            if (self->y >= -0x1efff) {
-                func_80013cf8(0xaa94, 0, self);
-                self->scale_z = 0x666;
-                self->scale_y = 0x666;
-                self->scale_x = 0x666;
-                self->y = -0x1f000;
-                self->wait++;
-                temp_v0_2 = func_8004aa6c(self, 0x4b000, 0, 0);
-                if (temp_v0_2) {
-                    func_8004e150(self, D_800776f4, 0);
-                    func_8001aee4(self, temp_v0_2, 0x4b000, -0x1000, 0);
-                }
+    switch (self->wait) {
+    case 1:
+        self->y += self->dy += 0x2800;
+        if (self->y >= -0x1efff) {
+            func_80013cf8(0xaa94, 0, self);
+            self->scale_x = self->scale_y = self->scale_z = 0x666;
+            self->y = -0x1f000;
+            self->wait++;
+            hit = func_8004aa6c(self, 0x4b000, 0, 0);
+            if (hit) {
+                func_8004e150(self, D_800776f4, 0);
+                func_8001aee4(self, hit, 0x4b000, -0x1000, 0);
             }
-            func_8004ad2c(self, &D_800c4f30, 0x6000, 0x80);
-            return;
         }
+        func_8004ad2c(self, &D_800c4f30, 0x6000, 0x80);
+        break;
+    case 2:
+        self->step++;
+        self->scale_x = self->scale_y = self->scale_z = 0x4cc;
+        if (self->step == 0x17) {
+            func_8004e0f4(self);
+            self->step = 0;
+            self->y = -0x22000;
+        }
+        break;
+    default:
         self->step++;
         if (self->step == 5) {
             self->wait++;
@@ -541,16 +546,7 @@ void train_915c8(Actor *self) {
             self->dx = self->dx / 2;
             self->dz = self->dz / 2;
         }
-    } else {
-        self->step++;
-        self->scale_z = 0x4cc;
-        self->scale_y = 0x4cc;
-        self->scale_x = 0x4cc;
-        if (self->step == 0x17) {
-            func_8004e0f4(self);
-            self->step = 0;
-            self->y = -0x22000;
-        }
+        break;
     }
 }
 
@@ -608,9 +604,7 @@ void train_91874(Actor *self) {
 }
 
 void train_91a40(Actor *self) {
-    s32 sp24;
-    s32 sp20;
-    s32 sp1C;
+    Vec3 speed;
     if (my->unk5a & 1) {
         self->x = self->dx;
         self->z = self->dz;
@@ -618,9 +612,9 @@ void train_91a40(Actor *self) {
         self->x = self->dx + func_8001d738(-0x1000, 0, (s16)(func_80046f88() & 0xff0));
         self->z = self->dz + func_8001d7a0(-0x1000, 0, (s16)(func_80046f88() & 0xff0));
     }
-    sp1C = self->dx;
-    sp20 = self->dy;
-    sp24 = self->dz;
+    speed.x = self->dx;
+    speed.y = self->dy;
+    speed.z = self->dz;
     self->dx = self->dy = self->dz = 0;
     if (--my->unk5a == 0) {
         my->unk58 = 0;
@@ -629,9 +623,9 @@ void train_91a40(Actor *self) {
         self->flags &= ~0x1000;
         func_8004e0f4(self);
     }
-    self->dx = sp1C;
-    self->dy = sp20;
-    self->dz = sp24;
+    self->dx = speed.x;
+    self->dy = speed.y;
+    self->dz = speed.z;
 }
 
 void train_91ba0(Train91Ba0 *self) {
@@ -652,56 +646,47 @@ void train_91ba0(Train91Ba0 *self) {
 }
 
 void train_91cec(Actor *self) {
-    u16 sp36;
-    u8 *sp30;
-    u8 *sp2C;
-    s16 temp_s1;
-    s16 var_s1;
-    s16 var_s1_2;
-    u16 var_s2;
-    u16 var_s2_2;
-    u8 *temp_v0_2;
-    u8 *temp_v0_3;
-    u8 *temp_v0_4;
-    switch (my->unk58) {                              /* irregular */
+    s32 around;
+    u16 n;
+    Actor *hit;
+    Train91Ba0 *thing;
+    u16 wait;
+    switch (my->unk58) {
     case 0:
-        var_s1 = func_80046f88() & 0xf80;
-        var_s2 = 0;
-loop_8:
-        if (var_s2 < 0x20) {
-            func_8001d650(0x40000, 0, var_s1, self);
-            if (func_800392a8(self, &D_800c4f30, 0)) {
-                var_s1 = (var_s1 + 0x80) & 0xff0;
-                if (var_s2 != 0x1f) {
-                    var_s2++;
-                    goto loop_8;
-                }
+        around = func_80046f88() & 0xf80;
+        for (n = 0; n < 32; n++) {
+            func_8001d650(0x40000, 0, around, self);
+            if (func_800392a8(self, &D_800c4f30, 0) == 0) {
+                break;
+            }
+            around = around + 0x80 & 0xff0;
+            if (n == 31) {
+                break;
             }
         }
-        func_8001d650(0x2800, 0, var_s1, self);
+        func_8001d650(0x2800, 0, around, self);
         self->dy = 0;
-        self->angle = var_s1;
+        self->angle = around;
         my->unk5c = -0x8000;
         my->unk58 = 1;
         my->unk59 = 0;
         func_8004e208(self, 2);
         func_80013cf8(0xaaa2, 0, self);
-        return;
+        break;
     case 1:
         if (func_800392a8(self, &D_800c4f30, 0) == 0) {
             func_80046ef8(self);
         }
         self->y += my->unk5c;
         if (my->unk59 == 0) {
-            temp_v0_2 = (void *)(func_8004aa6c(self, 0x46000, 0x1800, 0));
-            sp2C = temp_v0_2;
-            if (temp_v0_2) {
-                if ((my->unk5b != 0) && !(self->flags & HELD)) {
+            hit = (Actor *)func_8004aa6c(self, 0x46000, 0x1800, 0);
+            if (hit) {
+                if (my->unk5b && !(self->flags & HELD)) {
                     func_8004e150(self, D_800776ea, 0);
-                    func_8001aee4(self, sp2C, 0x46000, -0x1000, 0);
+                    func_8001aee4(self, hit, 0x46000, -0x1000, 0);
                     func_80013cf8(0x1904, 0, self);
                 }
-                func_8001d650(0x2800, 0, (s16)(self->angle ^ 0x800), self);
+                func_8001d650(0x2800, 0, self->angle ^ 0x800, self);
                 self->dy = 0;
                 my->unk5c = -0x5000;
                 func_80048310(self);
@@ -710,34 +695,33 @@ loop_8:
         }
         my->unk5c += 0xb33;
         self->dy = my->unk5c;
-        if ((my->unk5c >= 0x1001) && (func_800391bc(self) != 0)) {
+        if (my->unk5c > 0x1000 && func_800391bc(self)) {
             func_80013cf8(0x111, 0, self);
             self->dx = self->dy = self->dz = 0;
             self->y = 0;
             my->unk58 = 2;
             my->unk59 = 0;
             if (self->flags & EXHAUSTED) {
-                sp36 = 0x28;
+                wait = 40;
             } else {
-                sp36 = 0;
+                wait = 0;
             }
             if (my->unk5b) {
-                my->unk59 = (sp36 + 7) & 0xff;
+                my->unk59 = wait + 7;
             } else {
-                my->unk59 = (sp36 + ((func_8012a1fc() & 7) + 0xa)) & 0xff;
+                my->unk59 = wait + ((func_8012a1fc() & 7) + 10);
             }
             self->model = &D_820a9a20;
             func_8004e0f4(self);
-            return;
+        } else {
+            self->dy = 0;
+            if (self->y > 0xa000) {
+                func_8012e390(self);
+                func_80013cf8(0x128, 0x200, self);
+                func_800469b4(self);
+            }
         }
-        self->dy = 0;
-        if (self->y >= 0xa001) {
-            func_8012e390(self);
-            func_80013cf8(0x128, 0x200, self);
-            func_800469b4(self);
-            return;
-        }
-        return;
+        break;
     case 2:
         if (!(self->flags & PARALYSED)) {
             my->unk59--;
@@ -746,45 +730,38 @@ loop_8:
             self->model = &D_820a9a04;
             func_80048310(self);
             my->unk58 = 0;
-            if ((func_8004a524(self, &D_800c4f30, 0xb4000) != 0) && !(self->flags & (CONFUSED | IN_DARKNESS))) {
+            if (func_8004a524(self, &D_800c4f30, 0xb4000) && !(self->flags & (CONFUSED | IN_DARKNESS))) {
                 my->unk58 = 3;
                 my->unk5b = 1;
-                return;
+            } else {
+                my->unk58 = 0;
+                my->unk5b = 0;
             }
-            my->unk58 = 0;
-            my->unk5b = 0;
-            return;
-        }
-        temp_v0_3 = (void *)(func_8004aa6c(self, 0x28000, 0xff00, 0));
-        sp2C = temp_v0_3;
-        if ((temp_v0_3 != 0) && !(((Actor *)sp2C)->flags & 0x20)) {
-            func_80046c2c(self);
-            var_s1_2 = func_80046f88() & 0xf80;
-            var_s2_2 = 0;
-loop_41:
-            if (var_s2_2 < 8) {
-                temp_v0_4 = (void *)(func_80046a9c(self, train_91ba0));
-                sp30 = temp_v0_4;
-                if (temp_v0_4) {
-                    (*(s16 *)((u8 *)sp30 + 0x6)) = var_s1_2;
-                    var_s1_2 += 0x200;
-                    var_s2_2++;
-                    goto loop_41;
+        } else {
+            hit = (Actor *)func_8004aa6c(self, 0x28000, 0xff00, 0);
+            if (hit && !(hit->flags & 0x20)) {
+                func_80046c2c(self);
+                around = func_80046f88() & 0xf80;
+                for (n = 0; n < 8; n++) {
+                    if (!(thing = (Train91Ba0 *)func_80046a9c(self, train_91ba0))) {
+                        break;
+                    }
+                    thing->turn.y = around;
+                    around += 0x200;
                 }
+                if (hit == (Actor *)&D_800c4f30) {
+                    func_8001cc7c(self);
+                }
+                func_80013cf8(0xaa85, 0x200, self);
+                func_800469b4(self);
             }
-            if (sp2C == &D_800c4f30) {
-                func_8001cc7c(self);
-            }
-            func_80013cf8(0xaa85, 0x200, self);
-            func_800469b4(self);
-            return;
         }
         break;
     case 3:
-        temp_s1 = func_8001d808(self, &D_800c4f30) * 0x10;
-        func_8001d650(0x2800, 0, temp_s1, self);
+        around = func_8001d808(self, &D_800c4f30) * 0x10;
+        func_8001d650(0x2800, 0, around, self);
         self->dy = 0;
-        self->angle = temp_s1;
+        self->angle = around;
         my->unk5c = -0x8000;
         my->unk58 = 1;
         func_8004e0f4(self);

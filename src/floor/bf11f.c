@@ -111,7 +111,7 @@ void bf11f_gate_double_update(Gate *self) {
     s32 side[2];
     s32 middle[2];
     s32 back[2];
-    s32 x, y, z, drop;
+    s32 x, y, z, drop, sine;
     u16 n, left;
     u16 i, ahead;
     FloorModels *shape;
@@ -216,16 +216,19 @@ void bf11f_gate_double_update(Gate *self) {
                 side[i] >>= 5;
                 middle[i] >>= 5;
                 back[i] >>= 5;
-                if (side[i] < 0) {
-                    side[i] = -side[i];
+                sine = side[i];
+                if (sine < 0) {
+                    side[i] = -sine;
                     side[i] >>= 1;
                 }
-                if (middle[i] < 0) {
-                    middle[i] = -middle[i];
+                sine = middle[i];
+                if (sine < 0) {
+                    middle[i] = -sine;
                     middle[i] >>= 1;
                 }
-                if (back[i] < 0) {
-                    back[i] = -back[i];
+                sine = back[i];
+                if (sine < 0) {
+                    back[i] = -sine;
                     back[i] >>= 1;
                 }
             }

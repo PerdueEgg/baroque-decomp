@@ -17,15 +17,15 @@ The PC port that is made from this is [Sephirah](https://github.com/PerdueEgg/se
 | File | Functions | Whole file |
 | --- | --- | --- |
 | `BRIGHT.BIN` (depth adjustment screen) | 41 of 41 | identical |
-| `SLPM_863.41` (main program) | 637 of 652 | not yet: only finished functions are compared |
-| `GAME.BIN` (dungeon, items, menus, effects, 3D) | 422 of 441 | not yet: only finished functions are compared |
-| the 68 floor files (creatures, characters, places) | 1,643 of 1,686 different ones | not yet: only finished functions are compared |
+| `SLPM_863.41` (main program) | 638 of 652 | not yet: only finished functions are compared |
+| `GAME.BIN` (dungeon, items, menus, effects, 3D) | 426 of 441 | not yet: only finished functions are compared |
+| the 68 floor files (creatures, characters, places) | 1,666 of 1,686 different ones | not yet: only finished functions are compared |
 
-`SLPM_863.41`: 98% of the functions and 93% of the code. All 652 are written; the other 15 do the right thing as
+`SLPM_863.41`: 98% of the functions and 93% of the code. All 652 are written; the other 14 do the right thing as
 far as can be read, but differ from the disc in some instructions, most of them only in which register holds what. The
 build lists them. **All its tables are done** too (28 KB: the values and drops of the enemies, sounds and music, the file
 lists of all floors, the scripts of the screens, ...); what lies between them belongs to Sony's library.
-`GAME.BIN`: 96% of the functions and 85% of the code. All 441 are written; the other 19 differ from the disc in some
+`GAME.BIN`: 97% of the functions and 87% of the code. All 441 are written; the other 15 differ from the disc in some
 instructions. Among them are four big ones of the 3D library and the floors: `job_run` (turns a model into faces, a
 handful of instructions off), `depth_jobs_place` (sorts the half transparent faces), `room_place` (puts a room on the map)
 and `floor_lay_rooms`. **All its tables are done** (31 KB: the script of the menus, everything that is
@@ -34,13 +34,13 @@ What follows them on the disc is not data: it is room for variables, filled with
 ([docs/original-names.md](docs/original-names.md)).
 **Parts of it already run on a PC:** compiled for Windows, the code makes the same random dungeon floors as the disc, in 9,400 of 9,400 tries
 ([pc-test/README.md](pc-test/README.md)).
-The floor files: all 1,686 different functions are written; the 1,643 finished ones are 97% of the functions and 91% of the code. Of the 43 others, 15 belong to
-`TRAIN.BIN` and `STEST.BIN`, which the finished game never uses. Some of them began as machine drafts.
+The floor files: all 1,686 different functions are written; the 1,666 finished ones are 99% of the functions and 96% of the code. Of the 20 others, 2 belong to
+`STEST.BIN`, which the finished game never uses; `TRAIN.BIN`, unused too, is complete.
 **The unfinished functions were run side by side with the disc's** in an emulator, with thousands of made-up situations each, comparing memory,
 results and calls. That found two real mistakes (`attack_power`, `scene_set_depth`), now corrected; in the others no difference is left that the game could
-run into. A few were reached only in part: `contact_find` (a quarter of its code), `buttons_screen`, `item_about_draw`, `bone_fly`, `gate_double_update` (half).
+run into. A few were reached only in part: `contact_find` (a quarter of its code), `buttons_screen`, `item_about_draw`, `bone_fly` (half).
 **The Saturn version** is compared function by function: [docs/saturn.md](docs/saturn.md) lists what is different. Those functions of it that differ are decompiled too, in [saturn/](saturn/README.md)
-(27 so far, all the same as on the disc). Only the PlayStation version is meant to be complete.
+(72 so far, all the same as on the disc). Only the PlayStation version is meant to be complete.
 **The PlayStation 2 remake** has all 242 items, all characters and much of the text, so the official English names are known ([docs/official-names.md](docs/official-names.md)).
 **Names:** every function has one, apart from the unused `TRAIN.BIN` and `STEST.BIN`; so does nearly all data, and the
 fields of the main structures. They come from what the code does. Fields that are set or cleared and never looked at are

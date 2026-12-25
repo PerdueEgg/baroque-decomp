@@ -274,20 +274,23 @@ void sparks(Sparks *self) {
     Vec3 scale;
     Four pictures;
     Four waits;
-    s32 angle;
+    s32 angle, length;
     u16 n;
     if (!(self->state & STARTED)) {
         self->pictures.all = 0;
         self->waits.all = 0x10001;
         angle = self->slow.x;
-        vector_turn(&way, 0, -((random_bits() & 0x7c000) + 0x4000), 0, angle, 0, g_player.angle);
+        length = -((random_bits() & 0x7c000) + 0x4000);
+        vector_turn(&way, 0, length, 0, angle, 0, g_player.angle);
         self->slow.x = way.x;
         self->slow.y = way.y;
         self->slow.z = way.z;
         self->way.x = way.x * 2;
         self->way.y = way.y * 2;
         self->way.z = way.z * 2;
-        vector_turn(&way, 0, -((random_bits() & 0x7c000) + 0x4000), 0, angle + 0x400, 0, g_player.angle);
+        length = -((random_bits() & 0x7c000) + 0x4000);
+        angle += 0x400;
+        vector_turn(&way, 0, length, 0, angle, 0, g_player.angle);
         self->size.x = way.x;
         self->size.y = way.y;
         self->size.z = way.z;
@@ -1125,12 +1128,20 @@ void short_streaks(Short *self) {
 
 /* Turns an actor's angle towards another one, by so much at most. */
 s32 angle_towards(Actor *actor, s32 to, s32 step) {
-    s32 angle = actor->turn.y;
-    s32 way = (angle - to) & 0xfff;
+    s32 way = actor->turn.y;
+    s32 angle = way;
+    way = (way - to) & 0xfff;
     if (way < 0x800) {
-        angle = way < step ? to : angle - step;
+        angle -= step;
+        if (way < step) {
+            angle = to;
+        }
     } else {
-        angle = way + step >= 0x1000 ? to : angle + step;
+        way += step;
+        angle += step;
+        if (way >= 0x1000) {
+            angle = to;
+        }
     }
     return angle & 0xfff;
 }

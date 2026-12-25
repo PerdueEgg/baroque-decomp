@@ -154,7 +154,7 @@ Kept as they are, to match. A port may want to mend them.
 
 `TRAIN.BIN` and `STEST.BIN` are leftovers of an earlier build. They are missing from the game's own list of files, and their calls into the main
 program land in the middle of unrelated functions: of the 33 places that `TRAIN` calls only 2 are the start of a function, of the 12 of `STEST` none.
-`TRAIN` is the Coffin Man's training dungeon of the Saturn version, which uses it ([saturn.md](saturn.md)); it holds the behavior of about four creatures. Their unfinished
-functions (12 and 3) come last, because nothing depends on them.
+`TRAIN` is the Coffin Man's training dungeon of the Saturn version, which uses it ([saturn.md](saturn.md)); it holds the behavior of about four creatures.
+All 45 functions of `TRAIN` are finished; two of `STEST` are not, and nothing depends on them.
 
-`TRAIN.BIN` was compiled with little or no optimization (`-O0` fits best so far); everything else with `-O4`.
+`TRAIN.BIN` was compiled with little or no optimization (`-O0`); everything else with `-O4`.

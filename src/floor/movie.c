@@ -4089,6 +4089,7 @@ u16 title_run(void) {
 
 /* change: 0 = the whole menu, else the high digit is the place now, the low one the place before. */
 void title_menu_draw(u16 change) {
+    s32 tx;
     Texts6 texts = *(Texts6 *)title_menu_texts;
     u16 y, n, there;
     u16 show;
@@ -4097,7 +4098,8 @@ void title_menu_draw(u16 change) {
         frame_draw_box(0x6c, 0x38, 0x12, 0x11);
         for (y = 0x40, n = 0; n < 6; y += 0x14, n++) {
             text_place(0x7c, y, 6, 0, 0);
-            text = texts.at[n] + 0x801b6800;
+            tx = texts.at[n] + 0x801b6800;
+            text = tx;
             if (n == g_title_place) {
                 show = 1;
             } else {
@@ -4114,8 +4116,8 @@ void title_menu_draw(u16 change) {
         text_write_all(0x801c6800, (u8 *)text, title_line_b, 0x70, 1);
         picture_put(1, title_line_b, (y << 0xa) + 0x7c, 0, 0x70, 0x10);
         text_place(0, 0, 6, 0, 0);
-        text = texts.at[there] + 0x801b6800;
-        text_write_all(0x801c6800, (u8 *)text, title_line_a, 0x70, 0);
+        text = texts.at[there];
+        text_write_all(0x801c6800, (u8 *)text + 0x801b6800, title_line_a, 0x70, 0);
         y = there * 0x14 + 0x40;
         picture_put(1, title_line_a, (y << 0xa) + 0x7c, 0, 0x70, 0x10);
     }
@@ -4123,6 +4125,7 @@ void title_menu_draw(u16 change) {
 
 /* change: like title_menu_draw. */
 void start_menu_draw(u16 change) {
+    s32 tx;
     Texts4 texts = *(Texts4 *)&start_menu_texts;
     u16 y, n, there;
     u16 show;
@@ -4131,7 +4134,8 @@ void start_menu_draw(u16 change) {
         frame_draw_box(0x74, 0x40, 0x10, 12);
         for (y = 0x48, n = 0; n < 4; y += 0x14, n++) {
             text_place(0x84, y, 5, 0, 0);
-            text = texts.at[n] + 0x801b6800;
+            tx = texts.at[n] + 0x801b6800;
+            text = tx;
             if (n == g_start_place) {
                 show = 1;
             } else {
@@ -4149,8 +4153,8 @@ void start_menu_draw(u16 change) {
         text_write_all(0x801c6800, (u8 *)text, title_line_b, 0x60, 1);
         picture_put(1, title_line_b, (y << 0xa) + 0x84, 0, 0x60, 0x10);
         text_place(0, 0, 5, 0, 0);
-        text = texts.at[there] + 0x801b6800;
-        text_write_all(0x801c6800, (u8 *)text, title_line_a, 0x60, 0);
+        text = texts.at[there];
+        text_write_all(0x801c6800, (u8 *)text + 0x801b6800, title_line_a, 0x60, 0);
         y = there * 0x14 + 0x48;
         picture_put(1, title_line_a, (y << 0xa) + 0x84, 0, 0x60, 0x10);
     }

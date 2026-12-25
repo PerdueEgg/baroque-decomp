@@ -429,6 +429,7 @@ void justice_spoil(void) {
     Item *item;
     u16 n, k;
     s16 i;
+    s32 what;
     n = 0;
     item = g_bag;
     k = 0;
@@ -438,23 +439,25 @@ void justice_spoil(void) {
         u16 known = item->flags & 1;
         if ((kind == 0x600 && !worn) || (kind == 0x500 && !worn) || (kind == 0x100 && !worn && known) || (kind == 0x300 && !worn && known)) {
             if ((kind != 0x600 || (item->id & 0xff) != 4) && (kind != 0x500 || (item->id & 0xff) != 3)) {
-                found[k++] = item;
+                found[k] = item;
+                k++;
                 n++;
             }
         }
     } while (++item < &g_bag[20]);
     if (n) {
-        i = 0;
         if (n != 1) {
             i = random_bits() & 0x1f;
             while (i >= 0) {
                 i -= n;
             }
             i += n;
+        } else {
+            i = 0;
         }
         item = found[i];
-        k = item->id & 0xff00;
-        if (k == 0x500 || k == 0x600) {
+        what = item->id & 0xff00;
+        if (what == 0x500 || what == 0x600) {
             item->flags |= 0x1000;
             message_show(g_say_rots, 0, (s32)item_name(item));
         } else {

@@ -91,91 +91,101 @@ s32 coliel_gun_chk(Actor *self) {
     return 0;
 }
 
+/* What is remembered of him, all together: a part of his record in the saved game (docs/characters.md). */
+typedef struct {
+    u8 told, says, work_step, work_count;
+    u8 hits, made_once, done, called;
+    u8 unused_08[2];
+    u16 item;
+} CursebringerNotes;
+extern __declspec(data) u8 g_cursebringer_told_04;
+#define notes ((CursebringerNotes *)&g_cursebringer_told_04)
+
 /* What he does with an item, and what he says about it (g_cursebringer_says): 10 = too strong already, 8 = traded, 1 to 4 =
  * the two traps that he collects, 6 = mended or made known, 5 = roasted, 7 = kept until there is a second one. */
 void sagyob(Actor *self) {
     ActorInfo *info;
     if (text_get_tile() == 0) {
-        g_cursebringer_says = 0;
+        notes->says = 0;
     }
     if (self->flags & 0x400) {
         if (g_tries) {
-            g_cursebringer_done = 1;
+            notes->done = 1;
         }
         info = actor_info(self);
         if ((((info->item.id & 0xff00) == 0x100) || ((info->item.id & 0xff00) == 0x300)) && (info->item.bonus >= 0x1e)) {
             cursebringer_give_back(self);
-            g_cursebringer_says = 0xa;
+            notes->says = 0xa;
             my->done = 0;
             return;
         }
         if (coliel_gun_chk((Actor *)info)) {
             cursebringer_give_back(self);
-            g_cursebringer_says = 0xa;
+            notes->says = 0xa;
             my->done = 0;
             return;
         }
         if ((info->item.id & 0xff00) == 0xe00) {
             item_trade_crystal(self);
-            g_cursebringer_says = 8;
+            notes->says = 8;
             my->done = 0;
             return;
         }
         if (info->item.id == 0xc15) {
             cursebringer_give_toy_box(self);
-            g_cursebringer_says = 1;
+            notes->says = 1;
             my->done = 0;
             return;
         }
         if (info->item.id == 0xc14) {
-            switch (g_cursebringer_work_step) {                   /* irregular */
+            switch (notes->work_step) {                   /* irregular */
             case 0:
-                g_cursebringer_work_step = 1;
-                g_cursebringer_says = 2;
+                notes->work_step = 1;
+                notes->says = 2;
                 my->done = 0;
                 return;
             case 1:
-                g_cursebringer_work_step = 2;
-                g_cursebringer_says = 3;
+                notes->work_step = 2;
+                notes->says = 3;
                 my->done = 0;
                 return;
             case 2:
-                g_cursebringer_work_step = 0;
+                notes->work_step = 0;
                 cursebringer_give_toy_box(self);
-                g_cursebringer_says = 4;
+                notes->says = 4;
                 my->done = 0;
                 return;
             default:
-                g_cursebringer_work_step = 0;
+                notes->work_step = 0;
                 return;
             }
         } else {
             if (item_trade_cursed(self) != 1) {
-                g_cursebringer_says = 6;
+                notes->says = 6;
                 my->done = 0;
                 return;
             }
             if (cursebringer_roast_flesh(self) != 1) {
-                g_cursebringer_says = 5;
+                notes->says = 5;
                 my->done = 0;
                 return;
             }
             if (cursebringer_roast_heart(self) != 1) {
-                g_cursebringer_says = 5;
+                notes->says = 5;
                 my->done = 0;
                 return;
             }
-            if (g_cursebringer_work_count == 0) {
-                g_cursebringer_item = info->item.id;
-                g_cursebringer_work_count++;
+            if (notes->work_count == 0) {
+                notes->item = info->item.id;
+                notes->work_count++;
                 my->done = 0;
-                g_cursebringer_says = 7;
+                notes->says = 7;
                 my->done = 0;
                 return;
             }
-            g_cursebringer_work_count = 0;
+            notes->work_count = 0;
             cursebringer_trade(self);
-            g_cursebringer_says = 8;
+            notes->says = 8;
             my->done = 0;
         }
     }
