@@ -376,3 +376,9 @@ up a number is explained at `text_next_tile` in `src/main/text.c`. `ETC/ITEM.MSB
 The names of the items and messages were read this way from the game's own font.
 The whole font is written down as letters now (`texts/font.txt` among the scripts in `decomp-investigation/main-program`); `texts/msg.py 1786` prints the
 text at that place of `ETC/ALLMSG.MSB`, the conversations, which are loaded to `0x801b6800`. `N_(0x1786)` at the start of a conversation is that place.
+
+## Found by running the code on a PC
+
+Matching instructions do not show everything. A function can be called without all that it takes, and still match: the value is in its register from
+before. On the console that works, on a PC it is lost. There were about 50 such calls; they now say what is meant with `LEFT_OUT(...)` (include/types.h), which
+the original compiler does not see. Three functions of Sony's had wrong names (`CompMatrixLV`, `SetLineF3`, `SetDrawTPage`).

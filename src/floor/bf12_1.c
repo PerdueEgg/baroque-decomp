@@ -200,7 +200,7 @@ void square_tremble(Actor *self) {
         break;
     }
     own->turn_step++;
-    square_draw_near();
+    square_draw_near(LEFT_OUT(self));
 }
 
 void square_spin(Actor *self) {
@@ -234,7 +234,7 @@ void square_sway(Actor *self) {
 void bf12_belt_watch(s32 self) {
     Actor *item;
     if (g_eliza_state & 0x80) {
-        item = (void *)(belt_find_item());
+        item = (void *)(belt_find_item(LEFT_OUT((Actor *)self)));
         if (item) {
             (actor_info(item))->item.flags |= 0x80;
             sound_play(0xaaa9, 0, (s32)item);

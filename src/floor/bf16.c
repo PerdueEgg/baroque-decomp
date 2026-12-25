@@ -28,7 +28,7 @@ extern void rooms_add_things(void *more, u16 count);
 void bf16_start(void);
 void bf16_lovers(Actor *self);
 void bf16_alice_leave(Actor *self);
-void bf16_alice_give_if_new(void);
+void bf16_alice_give_if_new(Actor *self);
 void bf16_alice_vanish_for_good(Actor *self);
 void bf16_vanish(Actor *self);
 void bf16_light_column();
@@ -106,9 +106,9 @@ void bf16_alice_leave(Actor *self) {
     }
 }
 
-void bf16_alice_give_if_new(void) {
+void bf16_alice_give_if_new(Actor *self) {
     if (g_alice_light_step == 0) {
-        alice_light_side_add();
+        alice_light_side_add(LEFT_OUT(self));
     }
     g_alice_light_step = 1;
 }

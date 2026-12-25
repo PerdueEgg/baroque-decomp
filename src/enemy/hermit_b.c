@@ -261,8 +261,8 @@ void hermit_b_2_swell_begin(Actor *self, s32 unused) {
     sound_play(0xaa6f, 0, (s32)self);
 }
 
-void hermit_b_1_bob(void) {
-    hermit_bob();
+void hermit_b_1_bob(Actor *self) {
+    hermit_bob(LEFT_OUT(self));
 }
 
 /* Six pieces and eight glows; hits everybody near it. */

@@ -57,7 +57,7 @@ void bf05_empress(Actor *self);
 void bf05_empress_strike_end(Actor *self, u16 more);
 void bf05_collect_within_32(Actor *self);
 void boxbearer_offer_forget(void);
-void boxbearer_give_back_and_wait(void);
+void boxbearer_give_back_and_wait(Actor *self);
 void boxbearer_give_back();
 void boxbearer_note_day(void);
 void boxbearer_give_box(Actor *self);
@@ -250,8 +250,8 @@ void boxbearer_offer_forget(void) {
     g_boxbearer_offer = 0;
 }
 
-void boxbearer_give_back_and_wait(void) {
-    boxbearer_give_back();
+void boxbearer_give_back_and_wait(Actor *self) {
+    boxbearer_give_back(LEFT_OUT(self));
     g_boxbearer_offer = 0;
 }
 

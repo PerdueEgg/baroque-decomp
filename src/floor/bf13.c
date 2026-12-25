@@ -84,7 +84,7 @@ void bf13_square_tremble(Actor *self) {
         break;
     }
     own->turn_step++;
-    square_draw_near();
+    square_draw_near(LEFT_OUT(self));
 }
 
 void bf13_square_spin(Actor *self) {

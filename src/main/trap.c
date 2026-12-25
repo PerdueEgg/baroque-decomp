@@ -54,24 +54,24 @@ extern void health_tell(Actor *user);
 void trap_lust(Actor *self, Actor *user) {
     if (self->own6c != 0) {
         if (user->flags & IN_LUST) {
-            trap_message();
+            trap_message(LEFT_OUT_2(self, user));
             status_remove(user, IN_LUST);
             return;
         }
         if (!(self->flags & 0x100)) {
-            item_find_player_touching();
+            item_find_player_touching(LEFT_OUT(self));
         }
         if (g_touched == 0) {
             trap_message(self, user);
         }
     } else {
-        trap_message();
+        trap_message(LEFT_OUT_2(self, user));
         trap_hit_near(self, user, 0, 0x2000);
     }
 }
 
 void trap_health_and_vitality(Actor *self, Actor *user) {
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     if (self->own6c != 0) {
         if (user == &g_player) {
             g_base_vt += 5;
@@ -95,7 +95,7 @@ void trap_health_and_vitality(Actor *self, Actor *user) {
 
 void trap_flight(Actor *self, Actor *user) {
     u16 found;
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     found = room_find_other(user, map_room_at(user));
     if (found != 0xffff) {
         if (user != &g_player) {
@@ -114,7 +114,7 @@ void trap_flight(Actor *self, Actor *user) {
 }
 
 void trap_storms(Actor *self, Actor *user) {
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     if (self->own6c != 0) {
         sound_play(0xaa18, 0, (s32)self);
         actor_set_attack(self, 0, 0);
@@ -128,7 +128,7 @@ void trap_storms(Actor *self, Actor *user) {
 
 void trap_corrosion(Actor *self, Actor *user) {
     Item *item;
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     if (user != &g_player) {
         effect_add(self, small_cloud);
         return;
@@ -159,18 +159,18 @@ void trap_corrosion(Actor *self, Actor *user) {
 void trap_stomach_ache(Actor *self, Actor *user) {
     if (self->own6c != 0) {
         if (user->flags & STOMACH_ACHE) {
-            trap_message();
+            trap_message(LEFT_OUT_2(self, user));
             status_remove(user, STOMACH_ACHE);
             return;
         }
         if (!(self->flags & 0x100)) {
-            item_find_player_touching();
+            item_find_player_touching(LEFT_OUT(self));
         }
         if (g_touched == 0) {
             trap_message(self, user);
         }
     } else {
-        trap_message();
+        trap_message(LEFT_OUT_2(self, user));
         trap_hit_near(self, user, 0, 0x1000);
     }
 }
@@ -178,18 +178,18 @@ void trap_stomach_ache(Actor *self, Actor *user) {
 void trap_darkness(Actor *self, Actor *user) {
     if (self->own6c != 0) {
         if (user->flags & IN_DARKNESS) {
-            trap_message();
+            trap_message(LEFT_OUT_2(self, user));
             status_remove(user, IN_DARKNESS);
             return;
         }
         if (!(self->flags & 0x100)) {
-            item_find_player_touching();
+            item_find_player_touching(LEFT_OUT(self));
         }
         if (g_touched == 0) {
             trap_message(self, user);
         }
     } else {
-        trap_message();
+        trap_message(LEFT_OUT_2(self, user));
         trap_hit_near(self, user, 0, 0x800);
     }
 }
@@ -197,39 +197,39 @@ void trap_darkness(Actor *self, Actor *user) {
 void trap_confusion(Actor *self, Actor *user) {
     if (self->own6c != 0) {
         if (user->flags & CONFUSED) {
-            trap_message();
+            trap_message(LEFT_OUT_2(self, user));
             status_remove(user, CONFUSED);
             return;
         }
         if (!(self->flags & 0x100)) {
-            item_find_player_touching();
+            item_find_player_touching(LEFT_OUT(self));
         }
         if (g_touched == 0) {
             trap_message(self, user);
         }
     } else {
-        trap_message();
+        trap_message(LEFT_OUT_2(self, user));
         trap_hit_near(self, user, 0, 0x200);
     }
 }
 
 void trap_lightning(Actor *self, Actor *user) {
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     trap_hit_near(self, user, 77, 4);
 }
 
 void trap_freezing(Actor *self, Actor *user) {
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     trap_hit_near(self, user, 77, 2);
 }
 
 void trap_flames(Actor *self, Actor *user) {
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     trap_hit_near(self, user, 77, 1);
 }
 
 void trap_big_blasts(Actor *self, Actor *user) {
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     explode(self);
     fire_pillar(self);
     effect_add(user, wave);
@@ -240,7 +240,7 @@ void trap_big_blasts(Actor *self, Actor *user) {
 }
 
 void trap_blasts(Actor *self, Actor *user) {
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     fire_pillar(self);
     actor_set_attack(self, 70, 1);
     trap_hit_room(self, user, 0x180000);
@@ -248,7 +248,7 @@ void trap_blasts(Actor *self, Actor *user) {
 }
 
 void trap_self_destruction(Actor *self, Actor *user) {
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     explode(self);
     actor_set_attack(self, 65, 1);
     actor_hit(self, user, 0, -0x1000, 0);
@@ -276,7 +276,7 @@ void box_defencelessness_hit(Actor *item, Actor *user) {
 }
 
 void trap_lost_brands(Actor *self, Actor *user) {
-    trap_message();
+    trap_message(LEFT_OUT_2(self, user));
     if (user == &g_player) {
         if (g_brand != 0) {
             message_show(g_say_vanishes, 0, *item_info(g_brand | 0x900)->name + 0x801c1000);

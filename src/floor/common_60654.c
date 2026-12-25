@@ -16,7 +16,7 @@ extern void item_make(void *item, u16 id);
 extern void item_show_turned(Actor *item);
 extern u16 text_get_tile(void);
 void worker_2_refused_forget(void);
-void flg_set_st1b(void);
+void flg_set_st1b(Actor *self);
 void flg_set_st2(void);
 void flg_set_st3(void);
 void flg_set_st4(void);
@@ -38,9 +38,9 @@ void worker_2_refused_forget(void) {
 }
 
 /* FlgSet_st1b */
-void flg_set_st1b(void) {
+void flg_set_st1b(Actor *self) {
     g_worker_2_stories |= 1;
-    item_give();
+    item_give(LEFT_OUT(self));
 }
 
 /* FlgSet_st2 */

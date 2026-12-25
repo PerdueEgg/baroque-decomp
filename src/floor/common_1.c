@@ -88,7 +88,7 @@ void gift_fly_after(Actor *self);
 void bf12_alice_take_item(Actor *self);
 void alice_light_side_b();
 s32 gate_corners_c(s32 self);
-void square_draw_near_plain(void);
+void square_draw_near_plain(Actor *self);
 void common_start(void);
 void item_draw_in_make(void);
 
@@ -459,7 +459,7 @@ void belt_item_let_go_b(Actor *self) {
 
 void square_draw_four_ways(Actor *self) {
     self->turn.z = 0;
-    square_draw_near();
+    square_draw_near(LEFT_OUT(self));
     self->turn.z = 0x400;
     square_draw_near(self);
     self->turn.z = 0x800;
@@ -603,8 +603,8 @@ s32 gate_corners_c(s32 self) {
     return 0;
 }
 
-void square_draw_near_plain(void) {
-    square_draw_near();
+void square_draw_near_plain(Actor *self) {
+    square_draw_near(LEFT_OUT(self));
 }
 
 void common_start(void) {

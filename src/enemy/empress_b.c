@@ -196,7 +196,7 @@ void empress_b_2(Actor *self) {
 
 void empress_b_2_strike(Actor *self) {
     Actor *target;
-    empress_wobble();
+    empress_wobble(LEFT_OUT(self));
     if (--my->wait) {
         if (my->wait < 7) {
             actor_walk_to(self, g_actors, 0x6800, 0x80);

@@ -176,7 +176,7 @@ void longneck_2_collect(Actor *self) {
 void longneck_2_thing(Actor *self) {
     self->dx = 1;
     self->dz = 0;
-    item_lie();
+    item_lie(LEFT_OUT(self));
     self->update = (void *)item_fly;
 }
 

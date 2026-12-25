@@ -23,7 +23,7 @@ extern u8 item_fly[];
 extern void item_lie(Actor *item);
 extern void item_make(void *item, u16 id);
 extern void item_show_turned(Actor *item);
-void bf12_alice_give_if_new(void);
+void bf12_alice_give_if_new(Actor *self);
 void bf12_alice_vanish_for_good(Actor *self);
 void bf12_alice_gift_update(Actor *self);
 s32 bf12_alice_give_back(Actor *self);
@@ -33,9 +33,9 @@ void bf12_light_column();
 
 EFFECT(Bf125B5870, s32 picture; s32 frames;)
 
-void bf12_alice_give_if_new(void) {
+void bf12_alice_give_if_new(Actor *self) {
     if (g_alice_has_given == 0) {
-        alice_light_side_add();
+        alice_light_side_add(LEFT_OUT(self));
     }
     g_alice_has_given = 1;
 }

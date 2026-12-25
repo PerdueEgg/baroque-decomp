@@ -37,7 +37,7 @@ void turo_choose_scene(void);
 void turo_hermit_b_1(Actor *self);
 void turo_hermit_b_1_fuse_begin(Actor *self, s32 more);
 void turo_hopper(Actor *self);
-void turo_character_update(void);
+void turo_character_update(Actor *self);
 void turo_scene_a();
 void turo_scene_b();
 void turo_scene_c();
@@ -164,19 +164,19 @@ void turo_hopper(Actor *self) {
     actor_run_script(self, turo_hopper_scripts);
 }
 
-void turo_character_update(void) {
+void turo_character_update(Actor *self) {
     switch (g_little_picture) {                           /* irregular */
     case 1:
-        turo_scene_a();
+        turo_scene_a(LEFT_OUT(self));
         return;
     case 2:
-        turo_scene_b();
+        turo_scene_b(LEFT_OUT(self));
         return;
     case 3:
-        turo_scene_c();
+        turo_scene_c(LEFT_OUT(self));
         return;
     default:
-        turo_scene_a();
+        turo_scene_a(LEFT_OUT(self));
         return;
     }
 }

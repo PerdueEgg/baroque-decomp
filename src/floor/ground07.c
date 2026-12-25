@@ -78,7 +78,7 @@ void ground07_collector_take(Actor *self) {
     collector_9_says &= ~0x68;
     if (self->flags & 0x400) {
         if (g_tries == 0) {
-            collector_give_back();
+            collector_give_back(LEFT_OUT(self));
             collector_9_says |= 0x40;
             return;
         }

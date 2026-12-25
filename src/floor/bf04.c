@@ -33,7 +33,7 @@ void bf04_hopper(Actor *self);
 void bf04_empress(Actor *self);
 void bf04_empress_strike_end(Actor *self, u16 more);
 void worker_reset_talk(void);
-void worker_thank(void);
+void worker_thank(Actor *self);
 void worker_give_weapon();
 s32 player_has_no_stomach_ache(void);
 s32 bf04_bag_lacks_me_brand(void);
@@ -83,8 +83,8 @@ void worker_reset_talk(void) {
     g_worker_offer = 0;
 }
 
-void worker_thank(void) {
-    worker_give_weapon();
+void worker_thank(Actor *self) {
+    worker_give_weapon(LEFT_OUT(self));
     g_worker_left_once |= 1;
     g_worker_wait_said = 0;
     g_worker_offer = 0;

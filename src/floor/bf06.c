@@ -76,7 +76,7 @@ void alice_vanish_for_good(Actor *self);
 void alice_vanish_a(Actor *self);
 void alice_vanish_b(Actor *self);
 void alice_hide_below(Actor *self);
-void alice_give_if_new(void);
+void alice_give_if_new(Actor *self);
 void alice_gift_update(Actor *self);
 s32 alice_give_back(Actor *self);
 void alice_wander(Actor *self);
@@ -409,9 +409,9 @@ void alice_hide_below(Actor *self) {
     self->y = 0x3c000;
 }
 
-void alice_give_if_new(void) {
+void alice_give_if_new(Actor *self) {
     if (g_alice_has_given == 0) {
-        alice_light_side_add();
+        alice_light_side_add(LEFT_OUT(self));
     }
     g_alice_light_step = 1;
 }

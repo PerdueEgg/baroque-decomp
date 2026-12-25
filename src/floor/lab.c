@@ -145,7 +145,7 @@ s32 lab_thing_dies(Actor *self) {
 void lab_gift_begin(Actor *self) {
     self->dx = 0x199;
     self->dz = 0;
-    item_lie();
+    item_lie(LEFT_OUT(self));
     self->update = (void *)item_fly;
 }
 

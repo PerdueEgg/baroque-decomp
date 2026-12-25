@@ -65,8 +65,8 @@ s32 mind_reader_not_told_0a(void);
 s32 bf03_bag_lacks_sword(void);
 void mind_reader_note_reads(void);
 s32 died_low_in_tower(void);
-void mind_reader_give_a(void);
-void mind_reader_give_b(void);
+void mind_reader_give_a(Actor *self);
+void mind_reader_give_b(Actor *self);
 void mind_reader_gift_update(Actor *self);
 void mind_reader_shown_forget(void);
 void mind_reader_animate(Actor *self);
@@ -187,7 +187,7 @@ void mind_reader_give_first(Actor *self) {
     g_mind_reader_voice = 0x2f;
     if (!(g_mind_reader_gift_step & 2)) {
         g_mind_reader_gifts_left = 0x14;
-        mind_reader_give();
+        mind_reader_give(LEFT_OUT(self));
     }
     g_mind_reader_gift_step |= 2;
     actor_set_state(self, 1);
@@ -223,14 +223,14 @@ s32 died_low_in_tower(void) {
     return 1;
 }
 
-void mind_reader_give_a(void) {
+void mind_reader_give_a(Actor *self) {
     g_mind_reader_offer = 0;
-    mind_reader_give();
+    mind_reader_give(LEFT_OUT(self));
 }
 
-void mind_reader_give_b(void) {
+void mind_reader_give_b(Actor *self) {
     g_mind_reader_offer = 0;
-    mind_reader_give();
+    mind_reader_give(LEFT_OUT(self));
 }
 
 /* The first time twenty single things. Later, for each thing given to him: one bone, or a set of three to six things that go

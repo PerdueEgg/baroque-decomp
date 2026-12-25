@@ -52,7 +52,7 @@ void town_place_actor(Actor *actor);
 /* The end of the player or an enemy. */
 void health_check(Actor *actor) {
     if (actor == &g_player) {
-        actor_restore();
+        actor_restore(LEFT_OUT(actor));
         g_touched = 0;
         if (actor->flags & 0x1000) {
             if (g_brand == 6) {
