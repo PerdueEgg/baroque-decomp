@@ -256,6 +256,8 @@ The names come from the code and from reading the conversations. Where nothing i
 ## 78 collector: 物の者; keeps items
 
 - 0x04 `g_collector_answers`: what is said and done at the ten places
+  8 = he has been hit; nothing takes it away. Scene 100 of the scene list (text 0xdc06) needs three tries, no 8, and fewer than 20 items known (`ground_knows_20_items`). The known items lie
+  with the scores, not in the saved game, so the scene can be missed for good.
 - 0x08 `g_collector_full`
 - 0x1c `g_collector_floor_100`: has been down to floor 100
 - 0x20 `g_last_region`: the last floor reached in the deep dungeon after the fourth end; the Coffin Man speaks of it
