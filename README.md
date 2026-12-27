@@ -17,11 +17,11 @@ The PC port that is made from this is [Sephirah](https://github.com/PerdueEgg/se
 | File | Functions | Whole file |
 | --- | --- | --- |
 | `BRIGHT.BIN` (depth adjustment screen) | 41 of 41 | identical |
-| `SLPM_863.41` (main program) | 638 of 652 | not yet: only finished functions are compared |
+| `SLPM_863.41` (main program) | 639 of 652 | not yet: only finished functions are compared |
 | `GAME.BIN` (dungeon, items, menus, effects, 3D) | 426 of 441 | not yet: only finished functions are compared |
 | the 68 floor files (creatures, characters, places) | 1,666 of 1,686 different ones | not yet: only finished functions are compared |
 
-`SLPM_863.41`: 98% of the functions and 93% of the code. All 652 are written; the other 14 do the right thing as
+`SLPM_863.41`: 98% of the functions and 94% of the code. All 652 are written; the other 13 do the right thing as
 far as can be read, but differ from the disc in some instructions, most of them only in which register holds what. The
 build lists them. **All its tables are done** too (28 KB: the values and drops of the enemies, sounds and music, the file
 lists of all floors, the scripts of the screens, ...); what lies between them belongs to Sony's library.

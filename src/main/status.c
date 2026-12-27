@@ -358,7 +358,7 @@ void status_update(Actor *actor) {
     }
     if (actor == g_actors) {
         u16 speed;
-        u16 ended, left;
+        u16 ended;
         if (g_brand == 0x16) {
             speed = 2;
         } else {
@@ -420,16 +420,16 @@ void status_update(Actor *actor) {
         if (ended && g_overcharged == 0 && g_shield_time == 0) {
             shield_end();
         } else if (g_overcharged || g_shield_time) {
-            if (g_overcharged == 0) {
-                left = g_shield_time;
+            if (g_overcharged == 0) {           /* (the same variable again: now for the time that is left, the shorter of the two) */
+                ended = g_shield_time;
             } else if (g_shield_time == 0) {
-                left = g_overcharged;
+                ended = g_overcharged;
             } else if (g_overcharged < g_shield_time) {
-                left = g_overcharged;
+                ended = g_overcharged;
             } else {
-                left = g_shield_time;
+                ended = g_shield_time;
             }
-            if (g_shield_time < 50 && !((left + 10) & 15) && g_sound_wanted) {
+            if (ended < 50 && !((ended + 10) & 15) && g_sound_wanted) {
                 sound_play(0xaab7, 0, 0);
             }
         }

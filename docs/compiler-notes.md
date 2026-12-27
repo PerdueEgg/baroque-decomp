@@ -400,3 +400,13 @@ About thirty functions that several rounds of automatic tries had left over. In 
 
 **`TRAIN.BIN` is done.** With `-O0` the code is the source, line by line; what was wrong were the drafts. Its calls have to have declarations with the right parameters: an angle handed over as `s16` is read
 after the other arguments, one without a declaration before them.
+
+## A wrong condition, found by running the behaviour check again (2026-12-28)
+
+`status_update` (the player's states run out) differed from the disc in 38 places. Run side by side with the disc's own code once more, with all the others, it also turned out to
+*behave* differently, which the first check had not reached: the beep that warns that the shield or the overcharge is about to end went by `g_shield_time < 50`, where the disc looks at
+the shorter of the two times. With the condition right, one more idea made it exact: **the time that is left is kept in the variable that counted the ended effects before** (`ended`),
+not in one of its own. A variable used a second time for something else puts both values into one register, and nothing else does.
+
+So: when a function stays apart, run `behave.py` on it again before trying forms. A difference in what it does is the best hint there is. The 48 others were run again too (those the
+check can run: all but `parasite_takes`, `picture_shrink`, `room_put_door_marks` and `stest_4f8d0`): no difference.
