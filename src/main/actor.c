@@ -1152,7 +1152,8 @@ s32 sprite_animate(Actor *actor, AnimFrame **frames, u16 how) {
     u32 ways;
     s32 kind;
     u32 time;
-    s32 flags;
+    u16 what;
+    u32 flags;
     info = actor_info(actor);
     way = actor->angle >> 4;
     way = way - (u32)direction_to(actor, g_actors);
@@ -1160,7 +1161,8 @@ s32 sprite_animate(Actor *actor, AnimFrame **frames, u16 how) {
     flags = how;
     kind = how & 15;
     ways = kind;
-    switch (kind) {
+    what = kind;
+    switch (what) {
     case 4:
         way += 0x20;
         way &= 0xff;
@@ -1183,7 +1185,9 @@ s32 sprite_animate(Actor *actor, AnimFrame **frames, u16 how) {
         frame = frames[way] + info->frame - 1;
     } else {
         frame = frames[way] + info->frame;
-        if (frame->time == 0xffff) {
+        what = frame->time;
+        time = what;
+        if (what == 0xffff) {
             info->frame_left = 1;
             end = 0xffff;
             frame--;
@@ -1191,7 +1195,6 @@ s32 sprite_animate(Actor *actor, AnimFrame **frames, u16 how) {
                 info->facing |= 0x8000;
             }
         } else {
-            time = frame->time;
             if ((u16)((u16)time & 0xff00) == 0xff00) {
                 info->frame = time & 0xff;
                 frame = frames[way] + info->frame;
@@ -1205,7 +1208,7 @@ s32 sprite_animate(Actor *actor, AnimFrame **frames, u16 how) {
         info->facing = way;
         info->frame_shown = frame;
         info->image = frame->image;
-        if (how & 0x4000) {
+        if (flags & 0x4000) {
             info->image |= 1;
         }
     }
