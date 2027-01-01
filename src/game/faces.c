@@ -931,6 +931,30 @@ void picture_split(POLY_GT4 *from, POLY_GT4 *a, POLY_GT4 *b, POLY_GT4 *c, POLY_G
         } \
     }
 
+/* The same, with the first comparison in a variable of its own. */
+#define SHORT_BOUNDS_B(a, b, c, d, least, most, next1, next2) \
+    { \
+        s32 first_, second_, more_; \
+        more_ = (first_ = a) > (second_ = b); \
+        if (more_) { \
+            most = first_; \
+            least = second_; \
+        } else { \
+            least = first_; \
+            most = second_; \
+        } \
+        if (most < (next1 = c)) { \
+            most = next1; \
+        } else if (next1 < least) { \
+            least = next1; \
+        } \
+        if (most < (next2 = d)) { \
+            most = next2; \
+        } else if (next2 < least) { \
+            least = next2; \
+        } \
+    }
+
 /* Too big for the PlayStation in one piece? */
 #define TOO_BIG(p) \
     (((p)->x0 < 0 && (p)->x3 >= 384) || ((p)->y0 < 0 && (p)->y3 >= 240) || ((p)->x1 < 0 && (p)->x2 >= 384) || ((p)->y1 < 0 && (p)->y2 >= 240) \
@@ -960,6 +984,11 @@ void picture_split(POLY_GT4 *from, POLY_GT4 *a, POLY_GT4 *b, POLY_GT4 *c, POLY_G
 /* Hangs the half transparent faces in between the others, the farthest first: each right before the first solid face that is
  * nearer and lies beside it on the screen. */
 void depth_jobs_place(void) {
+    u32 *order;
+    DepthJob *job;
+    s32 sign;
+    s16 last;
+    u32 first;
     s16 next1;
     s16 next2;
     s16 next3;
@@ -970,28 +999,23 @@ void depth_jobs_place(void) {
     s16 next8;
     s16 next9;
     s16 next10;
-    s16 last;
-    s16 most;
-    s16 depth;
-    u32 *order;
-    DepthJob *same;
-    s16 lower;
-    DepthJob *job;
-    s16 least;
-    DepthNode **nodes;
-    DepthNode *node;
-    s16 bottom;
-    s32 sign;
     u32 *place;
-    s16 top;
-    POLY_GT4 *other;
-    s16 left;
     s16 right;
-    u32 first;
-    POLY_GT4 *start;
+    DepthNode **nodes;
+    s16 most;
+    DepthJob *same;
+    s16 least;
+    s16 lower;
+    POLY_GT4 *other;
+    s16 bottom;
     s16 n;
-    POLY_GT4 *p;
     s16 upper;
+    s16 top;
+    DepthNode *node;
+    s16 left;
+    POLY_GT4 *p;
+    s16 depth;
+    POLY_GT4 *start;
     (void)&next1;
     (void)&next2;
     (void)&next3;
@@ -1034,24 +1058,22 @@ void depth_jobs_place(void) {
             }
         }
         same = job;
-        depth = job->depth;
         p = start;
-        sign = depth;
+        depth = sign = job->depth;
         if (depth < 0) {
             depth = -depth;
         }
         nodes = &g_depth_order[first];
         n = first;
         while (depth >= n && (*nodes == 0 || (*nodes)->depth < depth)) {
-            n++;
             nodes++;
+            n++;
         }
         while (1) {
             while (depth >= n && (*nodes == 0 || (*nodes)->depth < depth)) {
-                n++;
                 nodes++;
+                n++;
             }
-            node = *nodes;
             if (depth < n) {
                 if (depth >= last) {
                     place = order + last - 1;
@@ -1062,15 +1084,19 @@ void depth_jobs_place(void) {
                 HANG_IN_ALL();
                 break;
             }
-            do {
+            node = *nodes;
+            while (1) {
                 if (node->depth < depth) {
                     node = 0;
                     break;
                 }
                 other = node->primitive;
-                SHORT_BOUNDS(other->x0, other->x1, other->x2, other->x3, least, most, next9, next10);
+                SHORT_BOUNDS_B(other->x0, other->x1, other->x2, other->x3, least, most, next9, next10);
                 if (most < left || right < least) {
                     node = node->next;
+                    if (!node) {
+                        break;
+                    }
                 } else {
                     if (last < n) {
                         place = order + last - 1;
@@ -1081,12 +1107,12 @@ void depth_jobs_place(void) {
                     HANG_IN_ALL();
                     break;
                 }
-            } while (node);
+            }
             if (node) {
                 break;
             }
-            n++;
             nodes++;
+            n++;
         }
     }
 }
