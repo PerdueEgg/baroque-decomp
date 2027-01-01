@@ -475,7 +475,6 @@ void item_make(void *place, u16 id) {
         if ((g_region & 0xff00) == 0x200) {
             flags |= 0x8000;
         }
-        bonus = 0;
         if (info->bonuses) {
             luck = random_range(0, 15);
             n = 0;
@@ -487,6 +486,8 @@ void item_make(void *place, u16 id) {
                 luck -= info->bonuses[n].chance;
                 n++;
             }
+        } else {
+            bonus = 0;
         }
         switch (id & 0xff00) {
         case SWORD:
@@ -500,7 +501,7 @@ void item_make(void *place, u16 id) {
             break;
         case HEART:
         case FLESH:
-            flags = bonus | flags;
+            flags |= bonus;
             bonus = 0;
             if (id != 0x503 && id != 0x604 && !(g_story_flags & STORY_FLOOR_FALLEN)
                 && (g_region == 0x10d || g_region == 0x10e || g_region == 0x10f || g_region == 0x110)) {
