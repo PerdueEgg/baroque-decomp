@@ -205,26 +205,30 @@ u16 score_place(GameState *game) {
 }
 
 void score_insert(u16 place, GameState *game) {
-    Score *to = SCORES->scores;
-    Score *first = to;
-    Score *from = to;
-    SaveFile *save = SHARED;
     PlayerValues *result;
-    u16 i, n;
-    u8 *x, *y;
+    SaveFile *save;
+    Score *from;
+    Score *first;
+    Score *to;
+    u16 i;
+    u16 n;
+    u8 *x;
+    u8 *y;
+    save = SHARED;
     save = (SaveFile *)((u8 *)save + SAVE_AT);
-    from = (Score *)((s32)from + 0x480);
-    to = (Score *)((s32)to + 0x498);
-    for (i = 49 - place; i; i--) {
-        x = (u8 *)from;
+    to = from = SCORES->scores;
+    first = to;
+    from += 48;
+    to += 49;
+    for (i = 49 - place; i; i--, from--, to--) {
         y = (u8 *)to;
+        x = (u8 *)from;
         for (n = sizeof(Score); n; n--) {
             *y++ = *x++;
         }
-        from--;
-        to--;
     }
-    from = first + place;
+    from = first;
+    from += place;
     result = &game->result;
     for (i = 0; i < 6; i++) {
         from->name[i] = save->name[i];
