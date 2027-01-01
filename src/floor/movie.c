@@ -359,7 +359,7 @@ void text_show_at(s32 offset, s16 x, u16 y, s16 right, u16 gap, u16 line_gap, u1
 void text_write_at(u8 *from, u8 *layer, u16 line_size, s32 x, u16 y, u16 gap, u16 shade);
 void picture_put(s32 unused_too, u8 *from, u32 place, s32 unused, u16 w, u16 h);
 void buttons_screen(Actor *self);
-void frame_draw_box(u16 x, u16 y, u16 across, u32 down);
+void frame_draw_box(u16 x, u16 y, u16 across, u16 down);
 void image_layer_set(s16 layer);
 s32 images_load_tim(u32 *from);
 s32 image_draw_turned(Actor *self);

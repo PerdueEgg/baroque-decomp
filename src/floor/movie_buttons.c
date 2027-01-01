@@ -75,7 +75,7 @@ void picture_put(s32 unused_too, u8 *from, u32 place, s32 unused, u16 w, u16 h);
 void buttons_screen(Actor *self);
 void buttons_draw(u16 change);
 void frame_piece_put(u32 place, s32 kind);
-void frame_draw_box(u16 x, u16 y, u16 across, u32 down);
+void frame_draw_box(u16 x, u16 y, u16 across, u16 down);
 void image_layer_set(s16 layer);
 
 /* Three fixed sets and one that the player makes himself. When a button is taken from another use, the two are exchanged; a
@@ -319,33 +319,29 @@ void frame_piece_put(u32 place, s32 kind) {
 }
 
 /* A frame of 8 by 8 pieces, width and height in pieces. */
-void frame_draw_box(u16 x, u16 y, u16 across, u32 down) {
+void frame_draw_box(u16 x, u16 y, u16 across, u16 down) {
     s32 start;
-    s32 flags;
+    u16 flags;
     u16 row;
     u16 column;
     s32 kind;
-    s32 rows;
-    s32 width;
     start = x & 0xffff;
-    flags = down & 0xffff;
-    down = (u16)(down & 0x7f);
-    width = across;
-    rows = down;
+    flags = down;
+    down &= 0x7f;
     for (row = 0; row < down; row++) {
         for (column = 0; column < across; column++) {
             if (row == 0) {
                 if (column == 0) {
                     kind = 0;
-                } else if (column == width - 1) {
+                } else if (column == across - 1) {
                     kind = 2;
                 } else {
                     kind = 1;
                 }
-            } else if (row == rows - 1) {
+            } else if (row == down - 1) {
                 if (column == 0) {
                     kind = 6;
-                } else if (column == width - 1) {
+                } else if (column == across - 1) {
                     kind = 8;
                 } else {
                     kind = 7;
@@ -353,7 +349,7 @@ void frame_draw_box(u16 x, u16 y, u16 across, u32 down) {
             } else {
                 if (column == 0) {
                     kind = 3;
-                } else if (column == width - 1) {
+                } else if (column == across - 1) {
                     kind = 5;
                 } else {
                     kind = 4;
