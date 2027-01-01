@@ -1253,8 +1253,16 @@ void torturer_gathering(Actor *item, Actor *user) {
     Room *here;
     Actor *actor;
     ActorInfo *info;
-    s16 x, y, left, columns, rows;
-    u16 square;
+    s16 x;
+    s16 y;
+    s16 left;
+    s16 columns;
+    s16 rows;
+    s32 line;                   /* the row's first square */
+    Actor *few;
+    Actor *end;
+    s32 square;
+    long there;
     u32 what;
     sound_play(0xaaa6, 0, 0);
     room = room_inside(user);
@@ -1272,17 +1280,21 @@ void torturer_gathering(Actor *item, Actor *user) {
         left = x = x - 6;
         y = y - 6;
         rows = columns = 13;
+        few = &g_actors[15];       /* the 14 enemies come first */
+        line = y << 6;
+        end = &g_actors[65];
         while (1) {
             if (x >= 0 && y >= 0 && x < 64 && y < 64) {
-square = (y << 6) + x;
+                square = line + x;
                 if ((what = g_map_objects[square] & 0xff) != 0xff && what >= 0xec) {
+                    there = square;
                     actor_put_on_square(item, square);
-                    if (square_is_free(item, (long)square, g_map_objects)) {
+                    if (square_is_free(item, line + x, g_map_objects)) {
                         if ((actor = actor_next_reached(user, actor, room, 0)) == 0) {
                             break;
                         }
-                        actor_put_on_square(actor, square);
-                        if (actor >= &g_actors[15]) {
+                        actor_put_on_square(actor, there);
+                        if (actor >= few) {
                             actor->y = 0;
                         } else {
                             info = actor_info(actor);
@@ -1291,7 +1303,7 @@ square = (y << 6) + x;
                             }
                         }
                         effect_add(actor, big_cloud);
-                        if (++actor == &g_actors[65]) {
+                        if (++actor == end) {
                             break;
                         }
                     }
@@ -1302,6 +1314,7 @@ square = (y << 6) + x;
                 columns = 13;
                 x = left;
                 y++;
+                line += 64;
                 if (--rows == 0) {
                     break;
                 }
