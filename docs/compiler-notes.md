@@ -410,3 +410,42 @@ not in one of its own. A variable used a second time for something else puts bot
 
 So: when a function stays apart, run `behave.py` on it again before trying forms. A difference in what it does is the best hint there is. The 48 others were run again too (those the
 check can run: all but `parasite_takes`, `picture_shrink`, `room_put_door_marks` and `stest_4f8d0`): no difference.
+
+## How the compiler decides (read from the compiler itself, 2027-01-01)
+
+The last functions were finished by reading `cc_mips_40.dll` and by watching it work: what it merges, in which order it gives out the registers and in which order it arranges the
+instructions. Before that, 48 functions had been left over from many rounds of tries; 33 of them became exact within a day. What was found:
+
+**The steps.** Simplifying the C code (copies, constants, dead code, the same expression twice) → instructions with any number of registers → loads are moved → the same
+instruction twice → real registers → order of the instructions → delay slots.
+
+**Copies.** `x = y;` stays in the code when `y` is still used afterwards, or when the variable has another job elsewhere that gets in the way. Otherwise both become one register. The
+first step removes a copy before that, unless the types differ (`long` and `s32` are different types for it, and so are a pointer and a number) and it is used more than once, or
+it is used inside another loop, one that runs only once included.
+
+**Registers.** Every value has a weight: two for each time it is read, one for each time it is written, times 8 for each loop around it. Values that get in the way of fewer than 25 others are
+set aside first, in this order: parameters, what the compiler made itself, then the variables **from the last declared to the first**. Then the ones with the smallest weight for each value that
+they get in the way of. Registers are given out in the opposite order, always the lowest free one. So:
+
+- the order of the declarations decides between values that are otherwise equal;
+- a variable that got one more job has more weight and more neighbours, and often comes first then. That is the usual reason why a register is a different one all through a function;
+- a value in `$v1` although `$v0` looks free: the function returns it, or it has another job;
+- when there are not enough registers, the order in which things are saved and restored decides which ones go on the stack (`message_show`).
+
+**Order of the instructions.** First what most others wait for, then the longest way to the end, then the order of the source. Writes into one structure wait for each other, separate
+variables do not, and an address written as a number may be anything. So the order shows whether things are one structure (`g_trn00_gear`), separate variables (`g_text_letters`, `g_text_longest`)
+or a fixed address (`g_chest_size`).
+
+**What it was, again and again:**
+
+- One variable for two jobs: `what` in `sprite_animate` (the kind, then the time of the picture), `number` in `player_values_update` (the item, then the protection), `item` there for the result of a
+  search, `work` in `contact_find`, `result` in `parasite_takes`, `save` in `score_take_out`.
+- A pointer of its own before a loop: `sizes = g_sample_sizes[...]` (`sample_play`).
+- Step by step instead of all at once: `way = direction_to(...); way *= 16; to = way; way = (way - self->angle) & 0xff0;` (`bone_fly`).
+- Everything that moves on stands in the head of the loop: `for (i = 49 - place; i; i--, from--, to--)` (`score_insert`).
+- `if (...) { ... } else { bonus = 0; }`, not `bonus = 0;` before it (`item_make`).
+- A wrong type of the result: `parasite_takes` returns `s32`, not `u16`.
+
+**Left over (15).** Nearest: `sound_play` (`index = number` stays a copy on the disc), `buttons_screen` (one value in another register), `stest_4f600`, `frame_draw_box` (only the places on the stack),
+`torturer_gathering` (the disc does not cut `square` to 16 bits, and keeps a copy of it), `trap_vanishing` (`k` counts the first loop too; it needs a little more weight), `carried_add` (each use of
+`g_enemy_files[kind]` is worked out anew). Then `fool_choose`, `picture_shrink`, `floor_lay_rooms`, `options_screen`, `stest_4f8d0`, and the big ones `room_place`, `depth_jobs_place`, `job_run`.
