@@ -1155,16 +1155,24 @@ s32 picture_shrink(Actor *actor) {
     s32 now[16];
     s32 above[16];
     RECT area;
-    u16 left = 0;
-    ActorInfo *info = actor_info(actor);
-    ImagePlace *place = &g_image_places[info->id & 0x3ff];
+    u16 left;
+    ActorInfo *info;
+    ImagePlace *place;
     s32 *p;
-    s32 word, before, under, over, down;
+    s32 word;
+    s32 before;
+    s32 under;
+    s32 over;
+    s32 down;
     u16 x;
     s32 up;
-    u16 next, rows;
+    s32 next;
+    u16 rows;
     s32 after;
     u16 n;
+    left = 0;
+    info = actor_info(actor);
+    place = &g_image_places[info->id & 0x3ff];
     area.x = place->x + place->u / 4;
     area.y = place->y + place->v;
     area.w = place->width / 4;
@@ -1177,12 +1185,12 @@ s32 picture_shrink(Actor *actor) {
         above[n] = 0;
     }
     under = p[place->width >> 3];
-    rows = place->height;
     over = 0;
     up = 0;
     down = under & 0xf;
     after = *p & 0xf0;
     before = 0;
+    rows = place->height;
     do {
         x = 0;
         next = 1;
@@ -1269,7 +1277,7 @@ s32 picture_shrink(Actor *actor) {
                     over = above[next >> 3];
                     up = over & 0xf;
                     if (rows != 1) {
-                        under = p[(place->width >> 3) + 1];
+                        under = *(p + (place->width >> 3) + 1);
                         down = under & 0xf;
                     }
                     before = word & 0xf0000000;
@@ -1291,11 +1299,11 @@ s32 picture_shrink(Actor *actor) {
             under = p[place->width >> 3];
             down = under & 0xf0000000;
         } else {
-            under = 0;
             down = 0;
+            under = 0;
         }
-        after = *p & 0xf000000;
         before = 0;
+        after = *p & 0xf000000;
     } while (--rows);
     LoadImage(&area, g_shrink_buffer);
     DrawSync(0);
