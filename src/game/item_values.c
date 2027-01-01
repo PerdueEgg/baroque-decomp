@@ -154,12 +154,12 @@ u16 weapon_power(ItemPower *out, Item *item, s32 all) {
 
 /* Everything that the player wears, has eaten and suffers from, put together. */
 u16 player_values_update(void) {
-    u16 number;
     ItemPower parasite;
     ItemPower weapon;
-    u16 protects;
     ItemPower coat;
     ItemPower wing;
+    u16 number;
+    s32 twice;
     u16 strong;
     Item *item;
     g_weapon = g_coat = g_wing = 0;
@@ -180,9 +180,10 @@ u16 player_values_update(void) {
             number = item->id & 0xff;
             switch (item->id & 0xff00) {
             case SWORD:
+                twice = number;
                 if (number == 0x13) {
                     if (g_weapon == number) {
-                        g_weapon |= number << 8;
+                        g_weapon |= twice << 8;
                     } else {
                         g_weapon = number;
                     }
@@ -205,27 +206,28 @@ u16 player_values_update(void) {
     if (g_brand == 1) {
         g_recovery += 10;
     }
-    if (bag_find(0x719, 0)) {
+    item = bag_find(0x719, 0);
+    if (item) {
         g_recovery >>= 1;
     }
     player_parasite_power(&parasite);
     strong = player_weapon_power(&weapon, 0xffff);
     player_coat_power(&coat);
     player_wing_power(&wing);
-    g_hp_max = parasite.hp + g_base_hp;
-    g_vt_max = parasite.vt + g_base_vt;
+    g_hp_max = (u16)g_base_hp + (long)parasite.hp;
+    g_vt_max = (u16)g_base_vt + (long)parasite.vt;
     g_attack_more = parasite.attack;
     g_defence_more = parasite.defence;
-    g_critical = g_base_critical + parasite.critical + parasite.critical_more;
+    g_critical = (s16)g_base_critical + (long)parasite.critical + parasite.critical_more;
     g_attack_effects = parasite.effects;
-    protects = parasite.protects;
+    number = parasite.protects;      /* from here on: what the player is protected against */
     g_hp_max += weapon.hp + coat.hp + wing.hp;
     g_vt_max += weapon.vt + coat.vt + wing.vt;
     g_attack_more += weapon.power + weapon.attack + coat.attack + wing.attack;
     g_defence_more += weapon.defence + (coat.power + coat.defence) + wing.defence;
     g_critical += weapon.critical + weapon.critical_more + coat.critical + coat.critical_more + wing.critical + wing.critical_more;
     g_attack_effects |= (u16)(weapon.effects | coat.effects | wing.effects);
-    protects |= (u16)(weapon.protects | coat.protects | wing.protects);
+    number |= (u16)(weapon.protects | coat.protects | wing.protects);
     if (g_weapon == 20) {
         player_weapon_power(&weapon, 0);
         g_hp_max += weapon.hp;
@@ -234,42 +236,42 @@ u16 player_values_update(void) {
         g_defence_more += weapon.defence;
         g_critical += weapon.critical + weapon.critical_more;
         g_attack_effects |= weapon.effects;
-        protects |= weapon.protects;
+        number |= weapon.protects;
     }
     if (g_overcharged || g_shield_time) {
-        protects |= 0x7f00;
+        number |= 0x7f00;
     }
     if (g_no_hunger) {
-        protects |= 7;
+        number |= 7;
     }
-    if (protects & 1) {
+    if (number & 1) {
         g_force_protection[0] = 7;
     }
-    if (protects & 2) {
+    if (number & 2) {
         g_force_protection[1] = 7;
     }
-    if (protects & 4) {
+    if (number & 4) {
         g_force_protection[2] = 7;
     }
-    if (protects & 0x100) {
+    if (number & 0x100) {
         g_protection[0] = 10;
     }
-    if (protects & 0x200) {
+    if (number & 0x200) {
         g_protection[1] = 10;
     }
-    if (protects & 0x400) {
+    if (number & 0x400) {
         g_protection[2] = 10;
     }
-    if (protects & 0x800) {
+    if (number & 0x800) {
         g_protection[3] = 10;
     }
-    if (protects & 0x1000) {
+    if (number & 0x1000) {
         g_protection[4] = 10;
     }
-    if (protects & 0x2000) {
+    if (number & 0x2000) {
         g_protection[5] = 10;
     }
-    if (protects & 0x4000) {
+    if (number & 0x4000) {
         g_protection[6] = 10;
     }
     if (g_weapon == 12) {
