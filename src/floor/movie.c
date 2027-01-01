@@ -4636,7 +4636,7 @@ void title_screen_setup(u16 colors_256) {
     DrawMode *mode;
     s32 top;
     s16 row, column, x, y;
-    s16 step, unit, shift;
+    s16 step, unit, shift, line;
     DrawSync(0);
     ResetGraph(1);
     frame_wait();
@@ -4672,8 +4672,8 @@ void title_screen_setup(u16 colors_256) {
     piece = title_dust;
     mode = (DrawMode *)title_dust_modes;
     for (row = 0, top = 0; row < 4; row++, top += 128) {
+        line = top;
         for (column = 0; column < 4; column++) {
-            y = top;
             SetSprt(piece);
             piece->w = piece->h = 128;
             piece->r0 = 128;
@@ -4681,6 +4681,7 @@ void title_screen_setup(u16 colors_256) {
             piece->b0 = 128;
             piece->clut = GetClut(0, 0x1f0);
             x = (s16)(column * step) + 0x180;
+            y = line;
             if (g_title_colors_256 == 1) {
                 mode->length = 1;
                 mode->code = (GetTPage(1, 3, x - x % unit, y - y % 256) & 0x9ff) | 0xe1000600;

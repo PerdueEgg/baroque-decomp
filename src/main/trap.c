@@ -319,7 +319,6 @@ void trap_scattering(Actor *self, Actor *user) {
     u16 place;
     Item *item;
     Item *to;
-    Actor *actor;
     trap_message(self, user);
     if (user == &g_player) {
         dropped = 0;
@@ -333,9 +332,9 @@ void trap_scattering(Actor *self, Actor *user) {
             for (n = 0; n < 20; n++) {
                 item = &g_bag[place];
                 if (item->id != 0 && bag_can_steal(item)) {
-                    actor = actor_find_free(15, 65);
-                    if (actor) {
-                        to = &actor_info(actor)->item;
+                    user = actor_find_free(15, 65);
+                    if (user) {
+                        to = &actor_info(user)->item;
                         for (n = 0; n < 0x2c; n++) {
                             ((u8 *)to)[n] = ((u8 *)item)[n];
                         }
@@ -346,17 +345,17 @@ void trap_scattering(Actor *self, Actor *user) {
                                 sound_play(0x11c, 0, 0);
                                 message_show(g_say_breaks, 0, *item_info(to->id)->name + 0x801c1000);
                                 bag_take(place, 0);
-                                actor_remove(actor);
+                                actor_remove(user);
                                 goto next;
                             }
                         }
                         to->flags &= ~0xff;
                         to->kills = 0;
                         bag_take(place, 0);
-                        actor->wait = 1;
-                        actor->push = 2;
-                        item_lie(actor);
-                        actor->update = item_fly_start;
+                        user->wait = 1;
+                        user->push = 2;
+                        item_lie(user);
+                        user->update = item_fly_start;
                         dropped = 1;
                         goto next;
                     }

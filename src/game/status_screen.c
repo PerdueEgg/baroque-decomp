@@ -126,13 +126,15 @@ void items_sort(Item *items, s32 count, u16 *cursor) {
     place = 0;
     to = items;
     do {
-        for (;;) {
         if ((to->id & 0xff00) == BONE && (to->flags & 0x8000) && to != end - 1) {
             from = to + 1;
             other = place + 1;
             do {
                 if ((from->flags & 0x8000) && to->id == from->id && from->brand == to->brand) {
-                    to->bonus += from->bonus;
+                    while (1) {
+                        to->bonus += from->bonus;
+                        break;
+                    }
                     if (to->bonus >= 100) {
                         from->bonus = to->bonus - 99;
                         to->bonus = 99;
@@ -144,8 +146,6 @@ void items_sort(Item *items, s32 count, u16 *cursor) {
                     from++;
                 }
             } while (from < end);
-        }
-            break;
         }
         place++;
     } while (++to < end);
