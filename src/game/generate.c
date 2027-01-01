@@ -297,16 +297,16 @@ void room_put_models(Room *room, RoomThing *thing, s32 changed) {
 }
 
 void room_put_door_marks(Room *room, RoomThing *thing) {
-    s32 *square;
     u8 *patch = thing->data;
-    u16 width;
-    u8 place = room->place[0];
     u16 w;
     u16 h;
+    s32 *square;
     u16 from;
-    from = (u16)(((u16)place & 7) * 8) + ((u16)(place & 0xf8) * 64);
-    from += (u16)(patch[0] + (patch[1] << 6));
-    w = patch[2];
+    s32 width;
+    u8 place = room->place[0];
+    from = (u16)((place & 7) * 8) + (u16)(place & 0xf8) * 64;
+    from += patch[0] + patch[1] * 64;
+    w = place = patch[2];
     width = w;
     h = patch[3];
     patch += 4;

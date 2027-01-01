@@ -8,7 +8,6 @@ extern void item_collect(Actor *self, s16 squares);
 extern s32 collector_8_says;
 extern u16 collector_8_new;
 extern __declspec(data) u16 g_tries;
-extern __declspec(data) u16 g_chest_size;
 extern u16 chest_count(void);
 extern s32 chest_put(Actor *actor);
 extern u8 item_is_known(u16 id);

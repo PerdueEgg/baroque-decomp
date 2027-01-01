@@ -41,6 +41,7 @@ void pictures_write(u32 to, u8 *from, u32 size);
 /* Puts the tiles of a layer in their places, larger or smaller around a point. */
 void layer_scale(u16 layer, s32 scale_x, s32 scale_y, s16 around_x, s16 around_y) {
     s32 y, left, width, column, row, x, bottom;
+    u16 same;
     POLY_FT4 *quad;
     if (g_layers[layer].quads) {
         quad = g_layers[layer].quads;
@@ -62,7 +63,8 @@ void layer_scale(u16 layer, s32 scale_x, s32 scale_y, s16 around_x, s16 around_y
         for (row = 0; row < g_layers[layer].rows; row++) {
             x = left;
             bottom = y + scale_y;
-            for (column = 0; column < g_layers[layer].columns; column++) {
+            same = layer;
+            for (column = 0; column < g_layers[same].columns; column++) {
                 WRAP(x)
                 quad->x0 = x >> 12;
                 quad->x2 = x >> 12;

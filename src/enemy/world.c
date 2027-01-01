@@ -59,7 +59,7 @@ void world_blast(Actor *self);
 void world_spark_on();
 void world_ball_place(Actor *self);
 void world_spark();
-void world_blast_show(Actor *self);
+BigEffect *world_blast_show(Actor *self);
 void world_piece();
 void world_blast_ring();
 void world_spark_on_wall();
@@ -482,35 +482,34 @@ void world_spark(WorldEffectB *self) {
     }
 }
 
-void world_blast_show(Actor *self) {
-    BigEffect *ring;
-    BigEffect *fire;
-    BigEffect *piece;
+BigEffect *world_blast_show(Actor *self) {
+    BigEffect *effect;
     s32 way;
     u16 n;
     way = 0;
-    ring = big_effect_add(self, world_blast_ring);
-    if (ring) {
-        ring->x = self->x;
-        ring->z = self->z;
+    effect = big_effect_add(self, world_blast_ring);
+    if (effect) {
+        effect->x = self->x;
+        effect->z = self->z;
     }
-    fire = big_effect_add(self, fire_ring);
-    if (fire) {
-        fire->x = self->x;
-        fire->z = self->z;
-        (*(s32 *)((u8 *)fire + 0x78)) = 0x10;
+    effect = big_effect_add(self, fire_ring);
+    if (effect) {
+        effect->x = self->x;
+        effect->z = self->z;
+        (*(s32 *)((u8 *)effect + 0x78)) = 0x10;
     }
     for (n = 0; n < 8; n++) {
-        piece = big_effect_add(self, world_piece);
-        if (piece) {
-            piece->x = self->x;
-            piece->z = self->z;
-            ((WorldEffectC *)piece)->way = way;
-            ((WorldEffectC *)piece)->kind = n;
+        effect = big_effect_add(self, world_piece);
+        if (effect) {
+            effect->x = self->x;
+            effect->z = self->z;
+            ((WorldEffectC *)effect)->way = way;
+            ((WorldEffectC *)effect)->kind = n;
             way += 0x200;
         }
     }
     my->unused_60 = 0;
+    return effect;
 }
 
 /* A piece of it: flies, bounces off the ground twice, slides and shrinks away. */

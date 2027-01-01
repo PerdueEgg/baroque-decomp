@@ -1,5 +1,6 @@
 #include "globals.h"
 #include "item.h"
+#define g_chest_size (*(u16 *)0x8010bf0c)              /* how many of its places can be used; a fixed place that all programs share */
 
 /* The screen with the player's values and belongings. */
 
@@ -48,7 +49,6 @@ extern u8 item_is_known(u16 id);
 extern u16 parasite_of_bit(s32 kind);
 u16 item_part_at(Item *item, s32 n);
 extern __declspec(data) u8 *g_unknown_names[13];        /* 0x800f3a30: for each kind, what it is called before it is known */
-extern __declspec(data) u16 g_chest_size;
 
 void screen_clear(s32 x, s32 y, u16 x_end, u16 y_end);
 void item_list_draw(u16 place, s32 how, Item *items, Item *with);

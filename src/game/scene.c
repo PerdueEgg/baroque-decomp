@@ -73,7 +73,7 @@ void depth_order_clear(void) {
 /* Puts a primitive into the list that is sorted by depth, farthest first. */
 void depth_job_add(s16 depth, void *primitive, s16 a2) {
     DepthJob **place;
-    s32 own;
+    long own;
     DepthJob *job = &g_depth_jobs[g_depth_job_count];
     s32 other, from;
     DepthJob *next;
@@ -89,8 +89,11 @@ void depth_job_add(s16 depth, void *primitive, s16 a2) {
         if ((next = *place)) {
             other = next->depth;
         }
-        if (own < 0) {
-            own = -own;
+        while (1) {
+            if (own < 0) {
+                own = -from;
+            }
+            break;
         }
         if (other < 0) {
             other = -other;

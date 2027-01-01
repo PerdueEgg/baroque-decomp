@@ -2,6 +2,7 @@
 #include "story.h"
 #include "globals.h"
 #include "item.h"
+#define g_chest_size (*(u16 *)0x8010bf0c)              /* how many of its places can be used; a fixed place that all programs share */
 
 /* What items are worth: for the player who wears or uses them, and in the bag, the chests and the list of known items. */
 
@@ -42,7 +43,6 @@ extern __declspec(data) u16 g_say_breaks[], g_say_evolves[], g_say_splits[], g_s
 /* The chests. */
 #define CHEST ((Item *)0x8010bf10)
 #define THINGS ((Item *)0x8010d97c)                     /* for things of the story */
-extern __declspec(data) u16 g_chest_size;
 #define g_items_known ((u8 *)0x8010c7a8)                /* 40 bytes: one bit for each item */
 extern __declspec(data) u8 g_archangel_heard_on, g_collector_full;
 extern __declspec(data) s32 g_collector_answers;

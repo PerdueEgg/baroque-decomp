@@ -17,8 +17,8 @@ extern __declspec(data) u16 trn01_wait;
 extern __declspec(data) u16 trn01_time;
 extern Actor *g_way_out_light;
 extern s32 g_trn01_events;
-extern u8 g_trn01_has;
-extern u8 g_trn01_wears;
+typedef struct { u8 has, wears; } Gear;
+extern Gear g_trn01_gear;                                 /* bits: 1 sword, 2 coat, 4 wing */
 extern u16 g_trn01_tries;
 extern u8 column[];
 extern void quake_stop(void);
@@ -83,7 +83,7 @@ s32 trn01_note_3(s32 self, s32 how) {
 }
 
 s32 trn01_all_worn(void) {
-    if ((g_trn01_has != 0) && (g_trn01_has != g_trn01_wears)) {
+    if ((g_trn01_gear.has != 0) && (g_trn01_gear.has != g_trn01_gear.wears)) {
         return 0;
     }
     return 1;
@@ -108,7 +108,7 @@ s32 trn01_count_talks(s32 self, s32 how) {
 }
 
 s32 trn01_not_all_worn(void) {
-    if (g_trn01_has == g_trn01_wears) {
+    if (g_trn01_gear.has == g_trn01_gear.wears) {
         return 0;
     }
     return 1;
@@ -123,29 +123,29 @@ s32 trn01_note_event_2(s32 self, s32 how) {
 void trn01_look_in_bag(void) {
     Item *item, *end;
     u16 kind;
-    g_trn01_has = 0;
-    g_trn01_wears = 0;
+    g_trn01_gear.has = 0;
+    g_trn01_gear.wears = 0;
     item = g_bag;
     end = item + 20;
     do {
         kind = item->id & 0xff00;
         switch (kind) {
         case 0x100:
-            g_trn01_has |= 1;
+            g_trn01_gear.has |= 1;
             if (item->flags & 1) {
-                g_trn01_wears |= 1;
+                g_trn01_gear.wears |= 1;
             }
             break;
         case 0x300:
-            g_trn01_has |= 2;
+            g_trn01_gear.has |= 2;
             if (item->flags & 1) {
-                g_trn01_wears |= 2;
+                g_trn01_gear.wears |= 2;
             }
             break;
         case 0x400:
-            g_trn01_has |= 4;
+            g_trn01_gear.has |= 4;
             if (item->flags & 1) {
-                g_trn01_wears |= 4;
+                g_trn01_gear.wears |= 4;
             }
             break;
         }

@@ -51,7 +51,7 @@ extern __declspec(data) u16 g_button_bag, g_button_cancel, g_button_sort; /* the
 
 /* The chest that is open. */
 #define CHEST ((Item *)0x8010bf10)
-extern __declspec(data) u16 g_chest_size;                 /* how many of its places can be used */
+#define g_chest_size (*(u16 *)0x8010bf0c)              /* how many of its places can be used; a fixed place that all programs share */
 
 #include "bag_item.h"
 

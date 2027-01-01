@@ -14,7 +14,6 @@ extern __declspec(data) s32 *ground07_horned_girl_scripts[];
 extern s32 collector_9_says;
 extern u16 collector_9_new;
 extern __declspec(data) u16 g_tries;
-extern __declspec(data) u16 g_chest_size;
 extern u16 chest_count(void);
 extern s32 chest_put(Actor *actor);
 extern u8 item_is_known(u16 id);

@@ -9,7 +9,6 @@ extern __declspec(data) u8 g_scene_fade, g_choice, g_about_page;
 extern __declspec(data) s16 g_shake_angle;
 extern __declspec(data) Cmd g_bag_script[], g_chest_script[];
 #define CHEST ((Item *)0x8010bf10)
-extern __declspec(data) u16 g_chest_size;                 /* how much there is space for */
 extern u16 bag_add(Item *item);
 extern void items_sort(Item *items, s32 count, u16 *cursor);
 extern u16 item_name_draw(Item *item, u16 x, u16 y, s32 look);

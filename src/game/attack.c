@@ -1133,9 +1133,12 @@ s32 angle_towards(Actor *actor, s32 to, s32 step) {
     way = (way - to) & 0xfff;
     if (way < 0x800) {
         angle -= step;
-        if (way < step) {
-            angle = to;
-        }
+        actor = (Actor *)step;              /* the parameter is used again */
+        do {
+            if (way < (s32)actor) {
+                angle = to;
+            }
+        } while (0);
     } else {
         way += step;
         angle += step;

@@ -41,7 +41,6 @@ extern __declspec(data) u8 g_horned_girl_told_04;
 extern __declspec(data) u8 g_bagged_one_told_04;
 extern __declspec(data) u16 g_collector_part;
 extern __declspec(data) s32 g_collector_answers;
-extern __declspec(data) u16 g_chest_size;
 extern u16 chest_count(void);
 extern s32 chest_put(Actor *actor);
 extern void death_start(Actor *actor);

@@ -44,4 +44,8 @@ s32 player_in_way(Actor *self);
 
 #include "before.h"
 
+#ifndef g_chest_size
+#define g_chest_size (*(u16 *)0x8010bf0c)              /* how many of its places can be used; a fixed place that all programs share */
+#endif
+
 #endif

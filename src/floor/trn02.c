@@ -36,8 +36,8 @@ extern __declspec(data) s32 trn02_player_y_before;
 extern __declspec(data) s32 trn02_player_z_before;
 extern Actor *g_way_out_light;
 extern s32 g_trn02_events;
-extern u8 g_trn02_has;
-extern u8 g_trn02_wears;
+typedef struct { u8 has, wears; } Gear;
+extern Gear g_trn02_gear;                                 /* bits: 1 sword, 2 coat, 4 wing */
 extern __declspec(data) u16 g_tries;
 extern __declspec(data) u8 g_cursebringer_done;
 extern __declspec(data) u8 g_cursebringer_called;
@@ -122,17 +122,17 @@ s32 trn02_note_20(s32 self, s32 how) {
 }
 
 s32 trn02_not_all_worn(void) {
-    if (g_trn02_has == 0) {
+    if (g_trn02_gear.has == 0) {
         return 0;
     }
-    if (g_trn02_has != g_trn02_wears) {
+    if (g_trn02_gear.has != g_trn02_gear.wears) {
         return 0;
     }
     return 1;
 }
 
 s32 trn02_all_worn(void) {
-    if ((g_trn02_has != 0) && (g_trn02_has != g_trn02_wears)) {
+    if ((g_trn02_gear.has != 0) && (g_trn02_gear.has != g_trn02_gear.wears)) {
         return 0;
     }
     return 1;
@@ -182,29 +182,29 @@ void trn02_teacher(Actor *self) {
 void trn02_look_in_bag(void) {
     Item *item, *end;
     u16 kind;
-    g_trn02_has = 0;
-    g_trn02_wears = 0;
+    g_trn02_gear.has = 0;
+    g_trn02_gear.wears = 0;
     item = g_bag;
     end = item + 20;
     do {
         kind = item->id & 0xff00;
         switch (kind) {
         case 0x100:
-            g_trn02_has |= 1;
+            g_trn02_gear.has |= 1;
             if (item->flags & 1) {
-                g_trn02_wears |= 1;
+                g_trn02_gear.wears |= 1;
             }
             break;
         case 0x300:
-            g_trn02_has |= 2;
+            g_trn02_gear.has |= 2;
             if (item->flags & 1) {
-                g_trn02_wears |= 2;
+                g_trn02_gear.wears |= 2;
             }
             break;
         case 0x400:
-            g_trn02_has |= 4;
+            g_trn02_gear.has |= 4;
             if (item->flags & 1) {
-                g_trn02_wears |= 4;
+                g_trn02_gear.wears |= 4;
             }
             break;
         }

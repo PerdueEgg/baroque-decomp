@@ -483,8 +483,8 @@ u16 text_next_tile(s32 keep) {
 /* Starts a text. x, y: 0xffff = in the middle. mode: bit 0 = keep what is there, bit 1 = from left to right, bit 2 = from
  * top to bottom, bits 12-15 = the color. window: 0 = none, else its size. */
 extern u16 g_text_lines;                                /* 0x80068518 */
-typedef struct { u16 letters, longest; } TextSize;
-extern TextSize g_text_size;                            /* 0x80068dec */
+extern u16 g_text_letters;                              /* 0x80068dec: of the line that is counted, later the height */
+extern u16 g_text_longest;                              /* 0x80068dee */
 extern __declspec(data) u16 g_region;
 extern __declspec(data) s32 g_game_flags;
 extern void layers_nothing_a(u16 a0, s32 a1, s32 a2);
@@ -492,8 +492,8 @@ extern void layers_set_window(u16 layers, s32 a1, s32 a2, s32 a3, s16 a4);
 
 void text_start(u8 *text, u16 x, u16 y, u16 mode, s32 window, u16 speed, u16 a6) {
     g_text_lines = 1;
-    g_text_size.letters = 0;
-    g_text_size.longest = 0;
+    g_text_letters = 0;
+    g_text_longest = 0;
     if ((g_region & 0xff00) != 0x200) {
         g_game_flags |= 0x10;
     }
@@ -503,29 +503,29 @@ void text_start(u8 *text, u16 x, u16 y, u16 mode, s32 window, u16 speed, u16 a6)
     g_text = text;
     do {
         if (*g_text == 0xfe) {
-            if (g_text_size.letters > g_text_size.longest) {
-                g_text_size.longest = g_text_size.letters;
+            if (g_text_letters > g_text_longest) {
+                g_text_longest = g_text_letters;
             }
-            g_text_size.letters = 0;
+            g_text_letters = 0;
             g_text_lines++;
         } else {
-            g_text_size.letters++;
+            g_text_letters++;
             if ((*g_text & 0xf8) == 0xf8) {
                 g_text++;
             }
         }
         g_text++;
     } while (*g_text != 0xff);
-    if (g_text_size.letters > g_text_size.longest) {
-        g_text_size.longest = g_text_size.letters;
+    if (g_text_letters > g_text_longest) {
+        g_text_longest = g_text_letters;
     }
     if (mode & 4) {
-        g_text_size.letters = g_text_size.longest;
-        g_text_size.longest = g_text_lines;
-        g_text_lines = g_text_size.letters;
+        g_text_letters = g_text_longest;
+        g_text_longest = g_text_lines;
+        g_text_lines = g_text_letters;
     }
     if (x == 0xffff) {
-        g_text_x = 24 - g_text_size.longest;
+        g_text_x = 24 - g_text_longest;
     } else {
         g_text_x = x;
     }
@@ -541,16 +541,16 @@ void text_start(u8 *text, u16 x, u16 y, u16 mode, s32 window, u16 speed, u16 a6)
     }
     if (window) {
         if (x == 0xffff) {
-            g_text_size.longest = (g_text_x + (g_text_x + g_text_size.longest)) * 8 - (g_text_size.longest & 1) * 8;
+            g_text_longest = (g_text_x + (g_text_x + g_text_longest)) * 8 - (g_text_longest & 1) * 8;
         } else {
-            g_text_size.longest = (g_text_x + (g_text_x + g_text_size.longest)) * 8;
+            g_text_longest = (g_text_x + (g_text_x + g_text_longest)) * 8;
         }
         if (y == 0xffff) {
             g_text_lines = (g_text_y + (g_text_y + g_text_lines)) * 8 - (g_text_lines & 1) * 8;
         } else {
             g_text_lines = (g_text_y + (g_text_y + g_text_lines)) * 8;
         }
-        layers_set_window(1, (u32)(window & 0xffff0000) >> 8, (window & 0xffff) << 8, (s16)g_text_size.longest, (s16)g_text_lines);
+        layers_set_window(1, (u32)(window & 0xffff0000) >> 8, (window & 0xffff) << 8, (s16)g_text_longest, (s16)g_text_lines);
     }
     g_text_tile = mode & 0x3e;
     g_text = text;
