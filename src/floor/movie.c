@@ -4182,11 +4182,17 @@ u8 menu_repeat(Actor *self) {
 /* Remembers the place, stereo, music, effects, buttons, motor. */
 void options_screen(Actor *self) {
     ScoreFile *scores;
-    s32 old, n;
-    u16 was, changed, before, no, yes, y;
+    s32 n;
+    u16 was;
+    u16 changed;
+    u16 before;
+    u16 no;
+    u16 yes;
+    u16 y;
     u16 *from;
     s32 text;
     u8 *to;
+    u8 *second;
     was = 0;
     if (!(own->is_set_up & 1)) {
         own->is_set_up = 1;
@@ -4249,15 +4255,15 @@ void options_screen(Actor *self) {
                     break;
                 case 2:
                     if (scores->music_volume != 0) {
-                        old = scores->music_volume--;
-                        was = old;
+                        was = scores->music_volume;
+                        scores->music_volume--;
                         changed = g_options_place | 0x80;
                     }
                     break;
                 case 3:
                     if (scores->effects_volume != 0) {
-                        old = scores->effects_volume--;
-                        was = old;
+                        was = scores->effects_volume;
+                        scores->effects_volume--;
                         changed = g_options_place | 0x80;
                     }
                     break;
@@ -4284,15 +4290,15 @@ void options_screen(Actor *self) {
                     break;
                 case 2:
                     if (scores->music_volume != 7) {
-                        old = scores->music_volume++;
-                        was = old;
+                        was = scores->music_volume;
+                        scores->music_volume++;
                         changed = g_options_place | 0x80;
                     }
                     break;
                 case 3:
                     if (scores->effects_volume != 7) {
-                        old = scores->effects_volume++;
-                        was = old;
+                        was = scores->effects_volume;
+                        scores->effects_volume++;
                         changed = g_options_place | 0x80;
                     }
                     break;
@@ -4340,15 +4346,13 @@ void options_screen(Actor *self) {
                         no = 0;
                         yes = 1;
                     }
-                    to = title_choice_a;
                     text = title_choice_texts[n * 2] + 0x801b6800;
-                    text_write_at((u8 *)text, to, 0x40, 0, 0, 0, no);
-                    to = title_choice_b;
-                    text = title_choice_texts[n * 2 + 1] + 0x801b6800;
-                    text_write_at((u8 *)text, to, 0x40, 0, 0, 0, yes);
+                    text_write_at((u8 *)text, title_choice_a, 0x40, 0, 0, 0, no);
+                    text = title_choice_texts[n * 2 + 1];
+                    text_write_at((u8 *)text + 0x801b6800, second = to = title_choice_b, 0x40, 0, 0, 0, yes);
                     y = n * 0x18 + 0x38;
                     picture_put(1, title_choice_a, (y << 10) + 0xa0, 0, 0x40, 0x10);
-                    picture_put(1, to, (y << 10) + 0xf8, 0, 0x40, 0x10);
+                    picture_put(1, second, (y << 10) + 0xf8, 0, 0x40, 0x10);
                     break;
                 case 2:
                     g_letter_code = was + 0xa2;
@@ -4369,7 +4373,8 @@ void options_screen(Actor *self) {
                     text_write_at((u8 *)&g_letter_code, title_letter_a, 0x10, 0, 0, 0, 1);
                     y = was * 0x14 + 0xa0;
                     picture_put(1, title_letter_b, y + 0x20000, 0, 0x10, 0x10);
-                    picture_put(1, title_letter_a, (u16)(scores->effects_volume * 0x14 + 0xa0) + 0x20000, 0, 0x10, 0x10);
+                    y = scores->effects_volume * 0x14 + 0xa0;
+                    picture_put(1, title_letter_a, y + 0x20000, 0, 0x10, 0x10);
                     g_effects_setting = scores->effects_volume;
                     sound_settings_apply(0);
                     break;
