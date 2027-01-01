@@ -6,14 +6,19 @@
 
 /* Puts "count" rooms on the floor, each one at a door of one before it. */
 void floor_lay_rooms(u16 count) {
+    Doorway *end;
+    Doorway *doors;
+    u16 side;
+    u16 x;
+    Doorway *door;
+    u16 n;
     Room *room;
     Room *next;
-    Doorway *doors;
+    u16 y;
+    u16 left;
     Room *rooms;
-    Doorway *door;
-    Doorway *end;
-    s32 side;
-    u16 x, y, n, left, number = 1;
+    u16 number;
+    number = 1;
     switch (g_region & 0xff00) {
     case 0:
     case 0x300:
@@ -21,7 +26,7 @@ void floor_lay_rooms(u16 count) {
         y = 0;
         break;
     default:
-        x = y = 3;
+        y = x = 3;
         break;
     }
     for (n = 0, room = g_rooms->rooms; n < g_rooms->count; room++, n++) {
@@ -31,8 +36,8 @@ void floor_lay_rooms(u16 count) {
     }
     if (n == g_rooms->count) {
         n = g_rooms->count;
-        rooms = g_rooms->rooms;
-        next = rooms + n;
+        rooms = room = g_rooms->rooms;
+        next = g_rooms->rooms + n;
         room = rooms + random_range(0, n - 1);
         do {
             if (!(room->flags & 2)) {
@@ -48,7 +53,10 @@ void floor_lay_rooms(u16 count) {
         switch (g_region & 0xff00) {
         case 0:
         case 0x300:
-            n = room_fits(room, x, y, 7, 7);
+            while (1) {
+                n = room_fits(room, x, y, 7, 7);
+                break;
+            }
             break;
         default:
             n = room_fits(room, x, y, 6, 6);
@@ -83,13 +91,17 @@ void floor_lay_rooms(u16 count) {
         if (left == 0) {
             return;
         }
-        doors = room->doors;
-        end = doors + left;
+        door = room->doors;
+        end = door + left;
+        doors = door;
         door = doors + random_range(0, left - 1);
         while (1) {
             if (!(door->flags & 0x3000)) {
-                side = door->flags & 0x300;
-                n = side >> 8;
+                while (1) {
+                    side = door->flags & 0x300;
+                    break;
+                }
+                n = (u16)side >> 8;
                 x = (door->x >> 3) + g_side_steps[n].x;
                 y = (door->y >> 3) + g_side_steps[n].y;
                 if (x >= 8 || y >= 8) {
