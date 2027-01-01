@@ -17,28 +17,24 @@ The PC port that is made from this is [Sephirah](https://github.com/PerdueEgg/se
 | File | Functions | Whole file |
 | --- | --- | --- |
 | `BRIGHT.BIN` (depth adjustment screen) | 41 of 41 | identical |
-| `SLPM_863.41` (main program) | 648 of 652 | not yet: only finished functions are compared |
-| `GAME.BIN` (dungeon, items, menus, effects, 3D) | 436 of 441 | not yet: only finished functions are compared |
-| the 68 floor files (creatures, characters, places) | 1,680 of 1,686 different ones | not yet: only finished functions are compared |
+| `SLPM_863.41` (main program) | 651 of 652 | not yet: only finished functions are compared |
+| `GAME.BIN` (dungeon, items, menus, effects, 3D) | 440 of 441 | not yet: only finished functions are compared |
+| the 68 floor files (creatures, characters, places) | **all 1,686** different ones | not yet: the pictures, models and animations stay on the disc |
 
-`SLPM_863.41`: 99% of the functions and 97% of the code. All 652 are written; the other 4 do the right thing as
-far as can be read, but differ from the disc in some instructions, most of them only in which register holds what. The
-build lists them. **All its tables are done** too (28 KB: the values and drops of the enemies, sounds and music, the file
+**Two functions are left** of about 2,780. Both do what the disc's do; only some instructions are different:
+`sound_play` in the main program (one instruction of 486: the disc keeps a second copy of a number) and `room_place` in `GAME.BIN`
+(which register holds what, where the squares of a room are put on the map). What was tried is in [docs/compiler-notes.md](docs/compiler-notes.md).
+`SLPM_863.41`: **All its tables are done** too (28 KB: the values and drops of the enemies, sounds and music, the file
 lists of all floors, the scripts of the screens, ...); what lies between them belongs to Sony's library.
-`GAME.BIN`: 99% of the functions and 92% of the code. All 441 are written; the other 5 differ from the disc in some
-instructions: `picture_shrink` and four big ones of the 3D library and the floors: `job_run` (turns a model into faces, a
-handful of instructions off), `depth_jobs_place` (sorts the half transparent faces), `room_place` (puts a room on the map)
-and `floor_lay_rooms`. **All its tables are done** (31 KB: the script of the menus, everything that is
-said, all 242 items, the models and numbers of the effects), apart from the 24 bytes that belong to `room_place`.
+`GAME.BIN`: **All its tables are done** (31 KB: the script of the menus, everything that is
+said, all 242 items, the models and numbers of the effects).
 What follows them on the disc is not data: it is room for variables, filled with leftovers of the developers' own build
 ([docs/original-names.md](docs/original-names.md)).
 **Parts of it already run on a PC:** compiled for Windows, the code makes the same random dungeon floors as the disc, in 9,400 of 9,400 tries
 ([pc-test/README.md](pc-test/README.md)).
-The floor files: all 1,686 different functions are written; the 1,680 finished ones are 99% of the functions and 97% of the code. Of the 6 others, 2 belong to
-`STEST.BIN`, which the finished game never uses; `TRAIN.BIN`, unused too, is complete.
-**The unfinished functions were run side by side with the disc's** in an emulator, with thousands of made-up situations each, comparing memory,
-results and calls. That found two real mistakes (`attack_power`, `scene_set_depth`), now corrected; in the others no difference is left that the game could
-run into. Of those still unfinished, `buttons_screen` was reached only in part.
+The floor files: all 1,686 different functions are finished, with `STEST.BIN` and `TRAIN.BIN`, which the finished game never uses.
+**The functions that were not finished yet were run side by side with the disc's** in an emulator, with thousands of made-up situations each, comparing
+memory, results and calls. That found two real mistakes (`attack_power`, `scene_set_depth`), corrected long since.
 **The Saturn version** is compared function by function: [docs/saturn.md](docs/saturn.md) lists what is different. Those functions of it that differ are decompiled too, in [saturn/](saturn/README.md)
 (72 so far, all the same as on the disc). Only the PlayStation version is meant to be complete.
 **The PlayStation 2 remake** has all 242 items, all characters and much of the text, so the official English names are known ([docs/official-names.md](docs/official-names.md)).

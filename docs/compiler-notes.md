@@ -414,7 +414,7 @@ check can run: all but `parasite_takes`, `picture_shrink`, `room_put_door_marks`
 ## How the compiler decides (read from the compiler itself, 2027-01-01)
 
 The last functions were finished by reading `cc_mips_40.dll` and by watching it work: what it merges, in which order it gives out the registers and in which order it arranges the
-instructions. Before that, 48 functions had been left over from many rounds of tries; 33 of them became exact within a day. What was found:
+instructions. Before that, 48 functions had been left over from many rounds of tries; 46 of them are exact now. What was found:
 
 **The steps.** Simplifying the C code (copies, constants, dead code, the same expression twice) → instructions with any number of registers → loads are moved → the same
 instruction twice → real registers → order of the instructions → delay slots.
@@ -446,6 +446,26 @@ or a fixed address (`g_chest_size`).
 - `if (...) { ... } else { bonus = 0; }`, not `bonus = 0;` before it (`item_make`).
 - A wrong type of the result: `parasite_takes` returns `s32`, not `u16`.
 
-**Left over (15).** Nearest: `sound_play` (`index = number` stays a copy on the disc), `buttons_screen` (one value in another register), `stest_4f600`, `frame_draw_box` (only the places on the stack),
-`torturer_gathering` (the disc does not cut `square` to 16 bits, and keeps a copy of it), `trap_vanishing` (`k` counts the first loop too; it needs a little more weight), `carried_add` (each use of
-`g_enemy_files[kind]` is worked out anew). Then `fool_choose`, `picture_shrink`, `floor_lay_rooms`, `options_screen`, `stest_4f8d0`, and the big ones `room_place`, `depth_jobs_place`, `job_run`.
+**More found with the last ones (46 of the 48 are exact now):**
+
+- **Write it again, plainly.** What a machine makes of the instructions (jumps, casts, everything in its own variable) hides the answer. Written the way a person would write it, `fool_choose`,
+  `picture_shrink` and `frame_draw_box` were right at once or nearly.
+- **Check the declarations of other functions in the file.** A wrong width of a parameter changes the order of the instructions before the call: `image_part_load` in `walk.c` took 8 bits
+  for the sizes instead of 16 (`carried_add`), the last parameter of `frame_draw_box` is `u16`. The same with fields: `DrawJob.page` is `u32` (`job_run`).
+- **`long` is not `int`.** Both are 32 bits, but values of different types are not joined. The fields of the sound test are `long` (`stest_4f600`, `stest_4f8d0`).
+- **Loops that the compiler does not count.** A loop that runs only once, `while (1) { ...; break; }`, takes away the "times 8" of the loops around it, and nothing is moved out of them or kept from one use to
+  the next. When all registers of a function go by the plain number of uses, that is what happened: `carried_add`, `trap_vanishing`, `floor_lay_rooms`, `torturer_gathering`. What Sting wrote there is not
+  known (perhaps a macro), so the sources have the empty form with a comment.
+- **Weight of a piece of code:** a piece that begins with a label takes the weight of the statement before it.
+- **`add` or `addu`:** `room = room + n` gives `add`, `room = rooms + n` with two variables gives `addu`.
+- **The place on the stack** goes by the order of the declarations as well: the last declared is nearest to `$sp` (`depth_jobs_place`).
+- `if ((most = a) > (next_ = next1 = c))`: a value that is stored and compared at once (`BOUNDS` in `faces.c`). A comparison in a variable of its own gives `slt $v0` instead of `slt $at`.
+- `nodes++; n++;` and `n++; nodes++;` are different. So is the place of an assignment before or behind an `if` that does not need it.
+- One expression written out twice is not the same as a variable: `if (TEST.bank[line] >= 0)` and again `TEST.bank[line]`, `b = to = X` (`options_screen`).
+
+**Left over (2).**
+
+- `sound_play`: `index = number` is a copy of its own on the disc (`$s6`), used only for `g_effect_times[index]`. Ours joins them, everything else is the same. Tried: all types, all places, other jobs for
+  the variable, loops that run once (those keep the copy, but then `number * 4` is worked out again as well).
+- `room_place`: the disc has in `$a2` first the square of the room, then `x * 8`, then how many squares are left; in `$a3` a copy of `x`, then `y * 8`, then how many rows; in `$t2` first `x`, then `at`. So there
+  are probably fewer variables than here. With all three written like that the rest gets worse, so something is still missing.

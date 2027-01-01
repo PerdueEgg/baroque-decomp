@@ -344,35 +344,33 @@ void rooms_clear(void) {
 
 /* Puts a room on the floor: its number, its doors, its squares, and what lies and stands in it. */
 void room_place(Room *room, u16 x, u16 y) {
-    u16 chance;
-    RoomFinds *finds;
-    u32 height;
-    u16 at;
-    s32 number;
-    u16 n;
-    SmallEffect *(*make)(void);
-    s32 here_x;
-    u16 what;
-    RoomSpot *spot;
-    u8 *place;
-    u16 left_y;
-    RoomFind *find;
-    s32 here_z;
-    u16 tries;
-    u16 first;
-    u16 width;
-    RoomShape *shape;
-    Actor *actor;
-    u16 turn;
-    RoomThing *thing;
-    u8 *look;
     SmallEffect *effect;
-    u8 *square;
-    s32 down;
-    u16 here;
-    u32 *to;
+    u8 *look;
+    u16 at;
     Doorway *door;
+    RoomFinds *finds;
+    RoomFind *find;
+    u8 *place;
+    s32 here_x;
+    s32 number;
+    u16 turn;
+    u16 tries;
+    SmallEffect *(*make)(void);
+    u16 n;
     u16 left_x;
+    u8 *square;
+    RoomSpot *spot;
+    u16 first;
+    s32 here_z;
+    u32 *to;
+    Actor *actor;
+    s32 down;
+    u16 chance;
+    RoomThing *thing;
+    u16 height;
+    RoomShape *shape;
+    u16 here;
+    u16 what;
     room->flags |= 0x2000;
     number = (u8)room_number(room);
     first = x + (down = y * 8);
@@ -383,21 +381,21 @@ void room_place(Room *room, u16 x, u16 y) {
         g_room_map[*place] = number;
         place++;
     } while (--n);
-    x *= 8;
-    y = down;
+    left_x = x * 8;
+    height = (u16)down;
     door = room->doors;
     for (n = room->door_count; n; n--) {
-        door->x += x;
-        door->y += y;
+        door->x += left_x;
+        door->y += height;
         door++;
     }
-    here_x = x << 19;
-    at = x + y * 64;
-    here_z = y << 19;
+    here_x = left_x << 19;
+    at = left_x + height * 64;
+    here_z = height << 19;
     shape = room->shape;
     at += (u16)(shape->x + shape->y * 64);
     left_x = shape->w;
-    width = left_x;
+    n = left_x;
     height = shape->h;
     look = room->looks;
     square = (u8 *)((s32)shape + 4);
@@ -427,8 +425,8 @@ void room_place(Room *room, u16 x, u16 y) {
             square++;
             to++;
         } while (--left_x);
-        at = at + (u32)64;
-        left_x = width;
+        at += 64;
+        left_x = n;
     } while (--height);
     if ((thing = room->things) == 0) {
         return;
@@ -491,7 +489,7 @@ void room_place(Room *room, u16 x, u16 y) {
                                 actor = actor_add(item_lie, 15, 0);
                                 if (actor) {
                                     what = find->what;
-                                    if (find->what == 0xf00) {
+                                    if (what == 0xf00) {
                                         what = item_pick();
                                     } else if ((what & 0xff) == 0) {
                                         what = item_pick_kind(what);
@@ -519,9 +517,10 @@ void room_place(Room *room, u16 x, u16 y) {
                                         actor = 0;
                                     }
                                 } else {
-                                    actor = 0;
                                     if (g_floor->spawns[find->what].create) {
                                         actor = g_floor->spawns[find->what].create();
+                                    } else {
+                                        actor = 0;
                                     }
                                 }
                                 if (actor) {
