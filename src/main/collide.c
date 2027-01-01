@@ -149,7 +149,7 @@ void contact_find(s32 x, s32 y, s32 z, VECTOR *way, s32 size, Shape *shape, Cont
     Face *best;
     s32 after, offset;
     s32 cosine, sine;
-    Face *faces;
+    s32 work;
     s32 face;
     u8 *corners;
     s16 (*points)[3];
@@ -163,12 +163,12 @@ void contact_find(s32 x, s32 y, s32 z, VECTOR *way, s32 size, Shape *shape, Cont
         return;
     }
     {
-        faces = shape->faces;
+        work = (s32)shape->faces;
         points = shape->points;
         g_here.vx = x;
         g_here.vy = y;
         g_here.vz = z;
-        for (i = 0, face = (s32)faces; i < count; i++) {
+        for (i = 0, face = work; i < count; i++) {
             corners = FACE->corners;
             offset = -vertex_dot(FACE->normal, points[corners[0]]);
             before = offset + vertex_dot_vector(FACE->normal, &g_here);
@@ -198,7 +198,8 @@ void contact_find(s32 x, s32 y, s32 z, VECTOR *way, s32 size, Shape *shape, Cont
                         vertex_cross(FACE->normal, &g_edge, &g_edge_normal);
                         vector_normalize(&g_edge_normal, &g_edge_normal);
                         offset = -vertex_dot_vec3(points[to], (Vec3 *)&g_edge_normal);
-                        if (offset + vector_dot(&g_edge_normal, &g_ahead) > size) {
+                        work = offset + vector_dot(&g_edge_normal, &g_ahead);
+                        if (work > size) {
                             inside = 0;
                             break;
                         }
