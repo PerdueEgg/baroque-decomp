@@ -35,22 +35,21 @@ extern s32 face_finish_picture(s32 cut, POLY_GT4 *p, FaceVert *a, FaceVert *b, F
 /* The least and the most of four. */
 #define BOUNDS(a, b, c, d, least, most, next1, next2) \
     { \
+        s32 next_; \
         if ((most = a) > b) { \
             least = b; \
         } else { \
             least = most; \
             most = b; \
         } \
-        next1 = c; \
-        if (most < c) { \
+        if (most < (next_ = next1 = c)) { \
             most = next1; \
-        } else if (c < least) { \
+        } else if (next_ < least) { \
             least = next1; \
         } \
-        next2 = d; \
-        if (most < d) { \
+        if (most < (next_ = next2 = d)) { \
             most = next2; \
-        } else if (d < least) { \
+        } else if (next_ < least) { \
             least = next2; \
         } \
     }
@@ -304,13 +303,13 @@ void job_run(DrawJob *job, Matrix *m) {
         g_work_sort = g_work_flags & 0x600;
         if ((g_work_flags & 0x1040) == 0x1040 || (g_work_flags & 0x1040) == 0) {
             gte_nclip();
-            color = face->clut + (u32)job->page;
+            color = face->clut + job->page;
             gte_stopz(&least);
             if (least < 0) {
                 goto next;
             }
         } else {
-            color = face->clut + (u32)job->page;
+            color = face->clut + job->page;
         }
         gte_stsxy3_gt4(p);
         BOUNDS(p->x0, p->x1, p->x2, p->x3, least, most, next_a, next_b);
@@ -356,7 +355,7 @@ void job_run(DrawJob *job, Matrix *m) {
                     if (face->page != face->clut) {
                         color &= 0x7fffffff;
                     } else {
-                        color = place->number + (u32)(job->page & 0x7fffffff);
+                        color = place->number + (job->page & 0x7fffffff);
                     }
                 }
                 if (job->picture && job->page == 0) {

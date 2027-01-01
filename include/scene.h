@@ -10,7 +10,7 @@ typedef struct DrawJob {
     s16 picture;                /* 0x02 */
     u16 mode;                   /* 0x04 */
     s16 cut;                    /* 0x06: how far its faces are cut up: 0, 1, 2; -1 = is not known yet */
-    s32 page;                   /* 0x08 */
+    u32 page;                   /* 0x08 */
     TexturedModel *model;       /* 0x0c */
     s32 colors;                 /* 0x10 */
     struct DrawJob *parent;     /* 0x14 */
