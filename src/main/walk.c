@@ -10,7 +10,7 @@ typedef struct {
     s32 unused_24;
 } CarriedPicture;               /* 0x28 bytes, the same as an ImagePlace */
 typedef struct { s32 at; u16 number; } Loaded;          /* what has been loaded, and as which picture or color table */
-typedef struct { s32 pictures, cluts, unused_08; } EnemyFiles;
+typedef struct { u32 pictures; s32 cluts; s32 unused_08; } EnemyFiles;
 typedef struct { s32 at; u8 width, height, clut, unused_07; } CarriedPart;     /* clut: bit 7 = ? */
 
 extern __declspec(data) CarriedPicture g_image_places[];
@@ -22,7 +22,7 @@ extern s32 g_carried_unused_a, g_carried_unused_b;
 extern u16 g_turns_straight[], g_turns_corner[];      /* 0x8005e808, 810: which ways to try, one after another */
 extern void clut_load(s32 index, void *src, u16 count);
 extern void picture_room_clear(CarriedPicture *picture);
-extern void image_part_load(CarriedPicture *picture, s32 base, s32 at, u8 width, u8 height, u16 a5);
+extern void image_part_load(CarriedPicture *picture, s32 base, s32 at, u16 width, u16 height, u16 fixed);
 extern s32 direction_to(Actor *from, Actor *to);
 extern void actor_set_speed(s32 speed, s16 up, s16 angle, Actor *actor);
 extern Actor *contact_any(Actor *actor, Actor *first, s32 a2);
@@ -56,9 +56,10 @@ void carried_clear(void) {
 Actor *carried_add(Actor *owner, CarriedPart *part, void *update) {
     Actor *carried;
     CarriedPicture *picture;
-    s32 at;
-    s32 clut;
-    u16 kind, i;
+    u32 at;
+    u32 clut;
+    u16 kind;
+    u16 i;
     carried = actor_add(update, 0x49, 0);
     if (!carried) {
         return carried;
@@ -73,9 +74,12 @@ Actor *carried_add(Actor *owner, CarriedPart *part, void *update) {
     picture = &g_image_places[g_next_carried_picture];
     carried->own6c = 0;
     do {
-        at = (u32)part->at + g_enemy_files[(u32)kind].pictures;
+        at = part->at + g_enemy_files[kind].pictures;
         for (i = 0; i < 8; i++) {
-            if (g_carried_pictures[(u32)i].at == 0) {
+            while (1) {             /* nothing; but with it the compiler does not count this as a loop */
+                break;
+            }
+            if (g_carried_pictures[i].at == 0) {
                 if (g_next_carried_picture >= 0x77) {
                     actor_remove(carried);
                     return 0;
@@ -83,45 +87,48 @@ Actor *carried_add(Actor *owner, CarriedPart *part, void *update) {
                 picture->mode = 8;
                 picture->room = picture;
                 picture_room_clear(picture);
-                image_part_load(picture, g_enemy_files[(u32)kind].pictures, part->at, part->width, part->height, part->clut & 0x80);
-                g_carried_pictures[(u32)i].at = at;
-                g_carried_pictures[(u32)i].number = g_next_carried_picture;
+                image_part_load(picture, g_enemy_files[kind].pictures, part->at, part->width, part->height, part->clut & 0x80);
+                g_carried_pictures[i].at = at;
+                g_carried_pictures[i].number = g_next_carried_picture;
                 g_next_carried_picture++;
                 break;
             }
-            if (at == g_carried_pictures[(u32)i].at) {
+            if (at == g_carried_pictures[i].at) {
                 break;
             }
             picture++;
         }
         if (i < 8) {
             if (!(carried->own6c & 0xfc00)) {
-                carried->own6c = g_carried_pictures[(u32)i].number;
+                carried->own6c = g_carried_pictures[i].number;
             }
         } else {
             actor_remove(carried);
             return 0;
         }
-        clut = (u32)g_enemy_files[(u32)kind].cluts + ((part->clut & 0x7f) << 5);
+        clut = (u32)((u8 *)g_enemy_files[kind].cluts + ((part->clut & 0x7f) << 5));
         for (i = 0; i < 4; i++) {
-            if (g_carried_cluts[(u32)i].at == 0) {
+            while (1) {
+                break;
+            }
+            if (g_carried_cluts[i].at == 0) {
                 if (g_next_carried_clut >= 0x15) {
                     actor_remove(carried);
                     return 0;
                 }
                 clut_load(g_next_carried_clut, (void *)clut, 1);
-                g_carried_cluts[(u32)i].at = clut;
-                g_carried_cluts[(u32)i].number = g_next_carried_clut;
+                g_carried_cluts[i].at = clut;
+                g_carried_cluts[i].number = g_next_carried_clut;
                 g_next_carried_clut++;
                 break;
             }
-            if (clut == g_carried_cluts[(u32)i].at) {
+            if (clut == g_carried_cluts[i].at) {
                 break;
             }
         }
         if (i < 4) {
             if (!(carried->own6c & 0xfc00)) {
-                carried->own6c |= g_carried_cluts[(u32)i].number << 10;
+                carried->own6c |= g_carried_cluts[i].number << 10;
             }
         } else {
             actor_remove(carried);
