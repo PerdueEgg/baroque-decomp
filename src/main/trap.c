@@ -724,16 +724,16 @@ extern s32 fixed_mul_cos_cos(s32 length, s32 a, s16 angle);
 
 /* Takes a thing out of the bag; turned round, it throws one out, two squares or one away from the player. */
 void trap_vanishing(Actor *self, Actor *user) {
-    s32 near_z;
-    u16 k;
     Actor *item;
-    s16 x;
-    s32 old_z;
+    s32 old_x;
+    u16 k;
     u16 n;
+    s16 x;
+    s32 near_z;
+    s32 old_z;
     s32 near_x;
     s16 y;
     Item *thing;
-    s32 old_x;
     trap_message(self, user);
     if (self->own6c) {
         item = actor_add(item_lie, 15, 0);
@@ -742,14 +742,17 @@ void trap_vanishing(Actor *self, Actor *user) {
         }
         old_x = self->x;
         old_z = self->z;
-        for (n = 0; n < 8; n++) {
-            self->x = old_x + fixed_mul_cos_sin(0x40000, 0, g_player.angle + g_eighth_turns[(u32)n]);
-            self->z = old_z + fixed_mul_cos_cos(0x40000, 0, g_player.angle + g_eighth_turns[(u32)n]);
+        for (k = 0; k < 8; k++) {
+            while (1) {             /* nothing; but with it the compiler does not count this as a loop */
+                break;
+            }
+            self->x = old_x + fixed_mul_cos_sin(0x40000, 0, g_player.angle + g_eighth_turns[k]);
+            self->z = old_z + fixed_mul_cos_cos(0x40000, 0, g_player.angle + g_eighth_turns[k]);
             x = (s16)((near_x = self->x) >> 19) + 32;
             y = 31 - (s16)((near_z = self->z) >> 19);
             if (x >= 0 && y >= 0 && x < 64 && y < 64 && (g_map_objects[(y << 6) + x] & 0xff) != 0xff) {
-                self->x = old_x + fixed_mul_cos_sin(0x80000, 0, g_player.angle + g_eighth_turns[(u32)n]);
-                self->z = old_z + fixed_mul_cos_cos(0x80000, 0, g_player.angle + g_eighth_turns[(u32)n]);
+                self->x = old_x + fixed_mul_cos_sin(0x80000, 0, g_player.angle + g_eighth_turns[k]);
+                self->z = old_z + fixed_mul_cos_cos(0x80000, 0, g_player.angle + g_eighth_turns[k]);
                 x = (s16)(self->x >> 19) + 32;
                 y = 31 - (s16)(self->z >> 19);
                 if (x >= 0 && y >= 0 && x < 64 && y < 64 && (g_map_objects[(y << 6) + x] & 0xff) != 0xff) {
