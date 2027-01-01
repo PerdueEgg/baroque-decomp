@@ -292,6 +292,7 @@ s32 sample_play(u16 sound, u16 n) {
     u16 bank;
     long volume;
     long i;
+    u16 *sizes;
     if ((sound & 0xff00) != 0x100) {
         for (bank = 1; bank < BANKS; bank++) {
             if ((sound & 0xff00) == g_bank_ids[bank]) {
@@ -301,8 +302,9 @@ s32 sample_play(u16 sound, u16 n) {
         if (bank == BANKS) {
             return 1;
         }
+        sizes = g_sample_sizes[((sound >> 8) & 0xff) - 1];
         for (i = 0; i < (sound & 0xff); i++) {
-            at += g_sample_sizes[((sound >> 8) & 0xff) - 1][i];
+            at += sizes[i];
         }
         attr.mask = 0xff93;
         attr.pitch = 0x800;
@@ -316,7 +318,7 @@ s32 sample_play(u16 sound, u16 n) {
         attr.addr = at + ((u32)g_sample_memory[1] + g_bank_offsets[bank - 1]);
         SpuSetKeyOnWithAttr(&attr);
     } else {
-        for (i = 0; i <= ((long)sound & 0xff); i++) {
+        for (i = 0; i <= (sound & 0xff); i++) {
             at += g_sample_sizes_0[i];
         }
         attr.mask = 0xff90;
