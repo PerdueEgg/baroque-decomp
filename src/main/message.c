@@ -20,25 +20,32 @@ extern void text_set_number(s32 number);
 
 /* Shows a line in the message window. The text is a list of pieces: 1 = the name, 0 = the end. */
 void message_show(void *text, s32 number, s32 name) {
-    u8 **piece;
     u8 *saved_text;
     s32 saved_dfc;
-    u16 saved_glyph_tile, saved_tile, saved_e00, saved_df4, saved_df2, saved_df0;
-    u16 saved_x, saved_y, saved_left;
-    s32 saved_glyph;
+    u16 saved_glyph_tile;
+    u16 saved_tile;
     u16 row;
+    u16 saved_x;
+    u16 saved_e00;
+    u16 saved_df4;
+    u16 saved_df2;
+    u16 saved_y;
+    u16 saved_left;
+    u16 saved_df0;
+    u8 **piece;
     u16 x;
+    s32 saved_glyph;
     saved_text = g_text;
     saved_dfc = g_text_number;
     saved_glyph_tile = g_glyph_tile;
     saved_tile = g_text_tile;
-    saved_x = g_text_x;
     saved_e00 = g_text_color;
     saved_df4 = g_text_speed;
-    saved_left = g_text_left;
-    saved_y = g_text_y;
     saved_df2 = g_text_left_wait;
     saved_df0 = g_text_wait;
+    saved_x = g_text_x;
+    saved_y = g_text_y;
+    saved_left = g_text_left;
     saved_glyph = g_glyph;
     piece = text;
     text_set_font(g_message_fonts[g_message_y]);
@@ -78,16 +85,16 @@ void message_show(void *text, s32 number, s32 name) {
     if (g_message_x > 8) {
         g_message_x = 8;
     }
-    g_text_x = saved_x;
     g_text = saved_text;
-    g_text_y = saved_y;
     g_text_number = saved_dfc;
-    g_text_left = saved_left;
     g_glyph_tile = saved_glyph_tile;
-    g_glyph = saved_glyph;
     g_text_tile = saved_tile;
+    g_text_x = saved_x;
+    g_text_y = saved_y;
+    g_text_left = saved_left;
     g_text_color = saved_e00;
     g_text_speed = saved_df4;
     g_text_left_wait = saved_df2;
+    g_glyph = saved_glyph;
     g_text_wait = saved_df0;
 }
