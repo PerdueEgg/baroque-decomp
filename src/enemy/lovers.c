@@ -246,6 +246,7 @@ s32 lovers_lost(Actor *self) {
 void lovers_fly(Actor *self) {
     Counts counts = g_lovers_counts;
     Actor *hit;
+    LoversDummy *dummy;
     if (lovers_lost(self)) {
         return;
     }
@@ -280,7 +281,10 @@ void lovers_fly(Actor *self) {
             my->cry = 4;
             my->let_go = 0;
             actor_next_state(self);
-            ((LoversDummy *)my->target)->holds = 1;
+            dummy = (LoversDummy *)my->target;
+            do {
+                dummy->holds = 1;
+            } while (0);
             self->model = &g_lovers_model;
             sound_play(0x1501, 0, (s32)self);
             *(u16 *)&my->keys = 0;
