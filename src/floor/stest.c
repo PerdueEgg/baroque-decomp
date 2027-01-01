@@ -4,12 +4,12 @@
 
 /* Seven lines, each with what is chosen on it, and a place of its own that the sound comes from. */
 typedef struct {
-    s32 line;
+    long line;                  /* "long": the compiler keeps copies apart that it would join for an int */
     u8 *names[10];              /* 0x04 */
-    s32 unk2c[10];
-    s32 number[10];             /* 0x54: which sound; -1 = none */
-    s32 bank[10];               /* 0x7c: which file of sounds is to be loaded */
-    s32 loaded[10];             /* 0xa4 */
+    long unk2c[10];
+    long number[10];             /* 0x54: which sound; -1 = none */
+    long bank[10];               /* 0x7c: which file of sounds is to be loaded */
+    long loaded[10];             /* 0xa4 */
     Actor at[10];               /* 0xcc */
 } SoundTest;
 typedef struct { u8 *name; s16 first, count; } SoundBank;
@@ -27,7 +27,7 @@ extern __declspec(data) u8 D_8205064c[], D_8205065c[], D_8205066c[], D_8205068c[
 extern __declspec(data) struct { u16 held, pressed; } D_800b25c8;
 extern __declspec(data) Vec3 D_800b288c;
 extern u8 D_80068bf3;
-extern u8 g_bone_9_text[], g_bone_10_text[];
+extern u8 g_bone_9_text[2], g_bone_10_text[2];
 extern void func_8004e910(), func_80013320(), func_80013edc(), func_800102a8(), func_8003dae0(), func_80012c88(), func_80012804(), func_80012a14(), func_8001472c();
 extern __declspec(data) u8 D_8205062c[], D_8205063c[];
 void stest_4f040(s8 *to, s8 *from);
@@ -216,9 +216,8 @@ void stest_4f600(s32 line) {
             stest_4f39c(0x60, line * 16 + 0x40, D_82050608, 0x7fff);
         }
     } else {
-        s32 bank = TEST.bank[line];
-        if (bank >= 0) {
-            if (bank == TEST.loaded[line]) {
+        if (TEST.bank[line] >= 0) {
+            if (TEST.bank[line] == TEST.loaded[line]) {
                 stest_4f39c(0x60, line * 16 + 0x40, D_820504d0[TEST.bank[line]].name, 0x7fff);
             } else {
                 stest_4f39c(0x60, line * 16 + 0x40, D_820504d0[TEST.bank[line]].name, 0x3ff);
@@ -250,10 +249,12 @@ void stest_4f600(s32 line) {
 void stest_4f8d0(void) {
     RECT area;
     s32 i, shown;
-    u16 wait, held, keys;
+    u16 wait;
+    u16 held;
+    u16 keys;
     u16 repeated;
-    s32 bank, number;
-    s16 count;
+    s32 number;
+    s32 count;
     area.x = 0;
     area.y = 0;
     area.w = 640;
@@ -304,7 +305,8 @@ void stest_4f8d0(void) {
             }
         } else {
             held = D_800b25c8.held;
-            keys = repeated = D_800b25c8.pressed;
+            keys = D_800b25c8.pressed;
+            repeated = D_800b25c8.pressed;
             wait = 16;
         }
         if (D_800b25c8.pressed & 0x800) {
@@ -323,9 +325,8 @@ void stest_4f8d0(void) {
                 TEST.number[TEST.line] = (TEST.number[TEST.line] + 1) % 9;
                 break;
             default:
-                bank = TEST.loaded[TEST.line];
-                if (bank >= 0) {
-                    count = D_820504d0[bank].count;
+                if (TEST.loaded[TEST.line] >= 0) {
+                    count = D_820504d0[TEST.loaded[TEST.line]].count;
                     if (TEST.number[TEST.line] >= 0) {
                         TEST.number[TEST.line] = (TEST.number[TEST.line] + 1) % count;
                     } else {
@@ -345,9 +346,8 @@ void stest_4f8d0(void) {
                 TEST.number[TEST.line] = (number - 1) % 9;
                 break;
             default:
-                bank = TEST.loaded[TEST.line];
-                if (bank >= 0) {
-                    count = D_820504d0[bank].count;
+                if (TEST.loaded[TEST.line] >= 0) {
+                    count = D_820504d0[TEST.loaded[TEST.line]].count;
                     if (TEST.number[TEST.line] >= 0) {
                         TEST.number[TEST.line] = (TEST.number[TEST.line] + count - 1) % count;
                     } else {
@@ -398,12 +398,12 @@ void stest_4f8d0(void) {
             func_8001472c();
             stest_4f5a4();
         } else if (D_800b25c8.pressed & 8) {
-            if (TEST.line > 0 && TEST.line < 5) {
+            if ((s32)TEST.line > 0 && TEST.line < 5) {
                 TEST.bank[TEST.line] = (TEST.bank[TEST.line] + 1) % 39;
                 stest_4f600(TEST.line);
             }
         } else if (D_800b25c8.pressed & 4) {
-            if (TEST.line > 0 && TEST.line < 5) {
+            if ((s32)TEST.line > 0 && TEST.line < 5) {
                 TEST.bank[TEST.line] = (TEST.bank[TEST.line] + 38) % 39;
                 stest_4f600(TEST.line);
             }
