@@ -111,7 +111,10 @@ void bone_fly(Actor *self) {
         target = nearest_target(self, 0x180000, 0x8000, 0);
         g_player.flags = flags;
         if (target && target->model && actor_kind(target) < 50) {
-            way = ((to = direction_to(self, target) * 16) - self->angle) & 0xff0;
+            way = direction_to(self, target);
+            way *= 16;
+            to = way;
+            way = (way - self->angle) & 0xff0;
             if (way) {
                 if (way > 0x800) {
                     self->pushed_way -= 24;
