@@ -20,6 +20,7 @@ void door_join_near(Doorway *door, u16 dir) {
     u16 dig_x;
     u16 dig_y;
     u16 away;
+    u16 tries;
     u16 n;
     u16 at_x;
     u16 at_y;
@@ -35,7 +36,7 @@ void door_join_near(Doorway *door, u16 dir) {
     dig_y = door->y;
     at_x = dig_x >> 3;
     at_y = dig_y >> 3;
-    for (away = 0; away < 2; away++) {
+    for (tries = 0; tries < 2; tries++) {
         for (;;) {
             switch (dir) {
             case GO_UP:
@@ -82,7 +83,8 @@ void door_join_near(Doorway *door, u16 dir) {
                         count = room->door_count;
                         side = (dir + turn) & 0x300;
                         do {
-                            if (!(other->flags & 0x2000) && (u16)side == (other->flags & 0x300) && x == other->x >> 3 &&
+                            away = side;
+                            if (!(other->flags & 0x2000) && (u16)away == (other->flags & 0x300) && x == other->x >> 3 &&
                                 y == other->y >> 3) {
                                 corridor_dig(13, &dig_x, &dig_y, dir, 0);
                                 switch (g_near_places[n].turn & 0x300) {
@@ -108,7 +110,7 @@ void door_join_near(Doorway *door, u16 dir) {
                                 return;
                             }
                             other++;
-                        } while (--count);
+                        } while (count = (u16)--count);
                         if (count == 0 && (turn & 0x1000)) {
                             if (n >= 6) {
                                 break;
