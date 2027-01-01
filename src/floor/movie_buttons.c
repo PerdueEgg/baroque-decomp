@@ -81,7 +81,11 @@ void image_layer_set(s16 layer);
 /* Three fixed sets and one that the player makes himself. When a button is taken from another use, the two are exchanged; a
  * few uses may share one. */
 void buttons_screen(Actor *self) {
-    u16 done, n, button, slot;
+    u16 done;
+    u16 n;
+    u16 button;
+    u16 slot;
+    u16 line;
     if (!(own->is_set_up & 1)) {
         own->is_set_up = 1;
         title_fade_layer(1, -4);
@@ -139,14 +143,15 @@ void buttons_screen(Actor *self) {
             if (done != own->place) {
                 if (done) {
                     text_write_at((u8 *)(((u16 *)title_button_texts)[done - 1] + 0x801b6800), title_button_plain, 0x70, 0, 0, 0, 0);
-                    button = (done - 1) * 0x14 + 0x44;
-                    picture_put(1, title_button_plain, (button << 10) + 0x40, 0, 0x70, 0x10);
+                    line = (done - 1) * 0x14 + 0x44;
+                    picture_put(1, title_button_plain, (line << 10) + 0x40, 0, 0x70, 0x10);
                 } else {
                     text_show_at(0x2c8, 0x90, 0x20, 0x14, 0, 0, 0);
                 }
                 if (own->place) {
                     text_write_at((u8 *)(((u16 *)title_button_texts)[own->place - 1] + 0x801b6800), title_button_shown, 0x70, 0, 0, 0, 1);
-                    picture_put(1, title_button_shown, ((u16)((own->place - 1) * 0x14 + 0x44) << 10) + 0x40, 0, 0x70, 0x10);
+                    line = (own->place - 1) * 0x14 + 0x44;
+ picture_put(1, title_button_shown, (line << 10) + 0x40, 0, 0x70, 0x10);
                 } else {
                     text_show_at(0x2c8, 0x90, 0x20, 0x14, 0, 0, 1);
                 }
@@ -160,8 +165,9 @@ void buttons_screen(Actor *self) {
             } else if (own->place) {
                 button = g_title_pressed & 0xf3;
                 if (button == 2 || button == 0x10 || button == 1 || button == 0x20 || button == 0x40 || button == 0x80) {
+                    done = 0;
                     slot = own->place - 1;
-                    for (done = 0, n = 0; n < 6; n++) {
+                    for (n = 0; n < 6; n++) {
                         if (button == title_buttons[n]) {
                             if (slot == 3) {
                                 if (n == 2 || n == 4) {
