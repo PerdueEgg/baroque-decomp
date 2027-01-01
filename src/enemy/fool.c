@@ -219,127 +219,115 @@ void fool_flames(Actor *self) {
 /* Lights its flames, jumps to a square near the player when he is far away, or throws. */
 void fool_choose(Actor *self) {
     Actor *made;
-    Actor *made_b;
-    ActorInfo *info_b;
+    ActorInfo *info;
+    u16 room;
+    s16 column;
     s16 row;
-    u16 column;
     s16 to_column;
     s16 to_row;
     s32 square;
-    s32 room;
-    s32 z;
+    u32 kind;
     s32 x;
-    s32 k;
+    s32 z;
+    u16 way;
     u16 tries;
     u16 id;
-    u32 kind;
-    u16 way;
-    u8 left;
-    u8 has;
-    u8 wait;
     fool_lose_flame(self);
     if (!(self->flags & HELD)) {
         if (my->flames == 0) {
-            left = my->flames_wait;
-            if (left == 0) {
+            if (my->flames_wait == 0) {
                 if ((random_bits() & 7) == 4) {
-                    my->flames_wait = (u8)(((random_bits() & 0x1f) * 2) + 0x50);
+                    my->flames_wait = (random_bits() & 0x1f) * 2 + 0x50;
                     if (actor_distance(self, g_actors) < 0x180000) {
                         made = carried_add(self, fool_carried, fool_flames);
                         if (made) {
-                            has = my->has_picture;
-                            if (has == 0) {
-                                my->has_picture = (u8)(has + (u32)1);
-                                my->picture = (s16)made->own6c;
+                            if (my->has_picture == 0) {
+                                my->has_picture++;
+                                my->picture = made->own6c;
                             }
                             my->flames = 4;
                             actor_set_state(self, 8);
                         }
-                    } else {
-                        goto block_12;
+                        return;
                     }
                 } else {
-                    wait = ((random_bits() & 0x1f) * 2) + 0x1e;
-                    goto block_11;
+                    my->flames_wait = (random_bits() & 0x1f) * 2 + 0x1e;
                 }
             } else {
-                wait = (u32)left - 1;
-block_11:
-                my->flames_wait = wait;
-                goto block_12;
+                my->flames_wait--;
             }
-        } else {
-block_12:
-            room = room_inside(self) & 0xffff;
-            if (room != 0xffff) {
-                if (room == room_inside(g_actors)) {
-                    if ((actor_distance(self, g_actors) >= 0x200001) && (my->wait == 0)) {
-                        tries = 0x50;
-                        column = (s16)((s32)g_player.x >> 0x13) + 0x20;
-                        row = 0x1f - (s16)((s32)g_player.z >> 0x13);
-                        z = self->z;
-                        x = self->x;
-                        way = random_bits() & 0x1f & 0xffff;
-loop_17:
-                        to_column = column + fool_steps[(k = way * 2)];
-                        to_row = row + fool_steps[k + 1];
-                        if ((to_column >= 0) && (to_row >= 0) && (to_column < 0x40) && (to_row < 0x40) && (square = (to_row << 6) + to_column, kind = g_map_objects[square] & 0xff, (kind != 0xff)) && (kind < 236) && (actor_put_on_square(self, square & 0xffff), (square_is_free(self, square & 0xffff, g_map_objects) != 0))) {
-                            made_b = actor_add(do_nothing, 1, 0);
-                            if (made_b) {
-                                made_b->flags |= 0x1000;
-                                made_b->x = self->x;
-                                made_b->z = self->z;
-                                made_b->model = &fool_body_1;
-                                id = actor_info(self)->id;
-                                info_b = actor_info(made_b);
-                                info_b->id = id;
-                                info_b->hp = 0x3e7;
-                                info_b->defence_more = 0x3e7;
-                                my->other = (s32)made_b;
-                                my->step = 0;
-                                my->wait = 5;
-                                self->x = x;
-                                self->z = z;
-                                self->flags |= 0x1000;
-                                sound_play(0xf00, 0, (s32)self);
-                                actor_next_state(self);
-                            }
-                        } else {
-                            way++;
-                            if (way >= 0x50) {
-                                way = 0;
-                            }
-                            tries--;
-                            if (tries) {
-                                goto loop_17;
+        }
+        room = room_inside(self);
+        if (room != 0xffff) {
+            if (room == room_inside(g_actors)) {
+                if (actor_distance(self, g_actors) > 0x200000 && my->wait == 0) {
+                    tries = 80;
+                    column = (s16)(g_player.x >> 19) + 0x20;
+                    row = 0x1f - (s16)(g_player.z >> 19);
+                    way = random_bits() & 0x1f;
+                    x = self->x;
+                    z = self->z;
+                    do {
+                        to_column = column + fool_steps[way * 2];
+                        to_row = row + fool_steps[way * 2 + 1];
+                        if (to_column >= 0 && to_row >= 0 && to_column < 64 && to_row < 64) {
+                            square = (to_row << 6) + to_column;
+                            if ((kind = g_map_objects[square] & 0xff) != 0xff && kind < 0xec) {
+                                actor_put_on_square(self, (u16)square);
+                                if (square_is_free(self, (to_row << 6) + to_column, g_map_objects)) {
+                                    made = actor_add(do_nothing, 1, 0);
+                                    if (made) {
+                                        made->flags |= 0x1000;
+                                        made->x = self->x;
+                                        made->z = self->z;
+                                        made->model = &fool_body_1;
+                                        id = actor_info(self)->id;
+                                        info = actor_info(made);
+                                        info->id = id;
+                                        info->hp = 999;
+                                        info->defence_more = 999;
+                                        my->other = (s32)made;
+                                        my->step = 0;
+                                        my->wait = 5;
+                                        self->x = x;
+                                        self->z = z;
+                                        self->flags |= 0x1000;
+                                        sound_play(0xf00, 0, (s32)self);
+                                        actor_next_state(self);
+                                    }
+                                    break;
+                                }
                             }
                         }
-                        self->x = x;
-                        self->z = z;
-                    } else if (!(self->flags & IN_DARKNESS) && (fool_wall_between(self) == 0)) {
-                        if ((actor_distance(self, g_actors) < 0x200000) && (my->wait == 0)) {
-                            if (fool_ball_make(self)) {
-                                actor_set_state(self, 5);
-                            }
-                        } else if ((actor_distance(self, g_actors) < 0x90000) && (my->wait < 10) && (fool_ball_make(self) != 0)) {
-                            actor_set_state(self, 5);
+                        if (++way >= 80) {
+                            way = 0;
                         }
-                    }
-                } else if (!(self->flags & IN_DARKNESS) && (fool_wall_between(self) == 0)) {
-                    if ((actor_distance(self, g_actors) < 0x200000) && (my->wait == 0)) {
+                    } while (--tries);
+                    self->x = x;
+                    self->z = z;
+                } else if (!(self->flags & IN_DARKNESS) && !fool_wall_between(self)) {
+                    if (actor_distance(self, g_actors) < 0x200000 && my->wait == 0) {
                         if (fool_ball_make(self)) {
                             actor_set_state(self, 5);
                         }
-                    } else if ((actor_distance(self, g_actors) < 0x90000) && (my->wait < 10) && (fool_ball_make(self) != 0)) {
+                    } else if (actor_distance(self, g_actors) < 0x90000 && my->wait < 10 && fool_ball_make(self)) {
                         actor_set_state(self, 5);
                     }
                 }
-            } else if ((actor_sees_near(self, g_actors, 0xc8000, 0) != 0) && (fool_wall_between(self) == 0) && (fool_ball_make(self) != 0)) {
-                actor_set_state(self, 5);
+            } else if (!(self->flags & IN_DARKNESS) && !fool_wall_between(self)) {
+                if (actor_distance(self, g_actors) < 0x200000 && my->wait == 0) {
+                    if (fool_ball_make(self)) {
+                        actor_set_state(self, 5);
+                    }
+                } else if (actor_distance(self, g_actors) < 0x90000 && my->wait < 10 && fool_ball_make(self)) {
+                    actor_set_state(self, 5);
+                }
             }
-            if (my->wait) {
-                my->wait--;
-            }
+        } else if (actor_sees_near(self, g_actors, 0xc8000, 0) && !fool_wall_between(self) && fool_ball_make(self)) {
+            actor_set_state(self, 5);
+        }
+        if (my->wait) {
+            my->wait--;
         }
     }
 }
