@@ -607,35 +607,34 @@ void scores_draw(u16 place, u16 times) {
 
 /* A saved game that is played on gives its place in the list back. */
 void score_take_out(u16 unused) {
-    GameState *state;
-    u32 bytes;
-    u8 letters;
-    u8 left;
-    u8 *b;
     Score *score;
     u8 *a;
-    u16 place;
-    SaveFile *save = SHARED;
+    GameState *state;
+    u8 left;
+    u8 *b;
+    SaveFile *save;
+    u8 letters;
     Score *first;
-    first = SHARED;
-    first = (Score *)((u8 *)first + SCORES_AT + 0x228);
+    u32 bytes;
+    u16 place;
+    score = SHARED;
+    score = (Score *)((u8 *)score + SCORES_AT + 0x228);
+    first = score;
+    save = SHARED;
     save = (SaveFile *)((u8 *)save + SAVE_AT);
     state = &save->state;
     place = 0;
-    score = first;
     score += place;
-    for (left = 50; left != 0; left--, place++, score++) {
+    for (left = 50, save = (SaveFile *)save->name; left != 0; score++, left--, place++) {
         a = score->name;
-        b = save->name;
+        b = (u8 *)save;             /* its name: that is where it points by now */
         for (letters = 6; letters != 0; letters--) {
             if (*a++ != *b++) {
                 break;
             }
         }
         if (letters == 0 && score->fate == 2 && state->result.level == score->level && state->result.experience == score->experience && state->time == score->time) {
-            a = (u8 *)score;
-            b = (u8 *)(score + 1);
-            for (bytes = (49 - place) * sizeof(Score); bytes != 0; bytes--) {
+            for (bytes = (49 - place) * sizeof(Score), a = (u8 *)score, b = (u8 *)(score + 1); bytes != 0; bytes--) {
                 *a++ = *b++;
             }
             score = first;
@@ -643,7 +642,7 @@ void score_take_out(u16 unused) {
             score->fate = 0xff;
             if (SCORES->last_place == place + 1) {
                 SCORES->last_place = 0;
-            } else if (place + 1 < SCORES->last_place) {
+            } else if (SCORES->last_place > place + 1) {
                 SCORES->last_place--;
             }
             return;
