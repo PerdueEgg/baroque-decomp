@@ -11,7 +11,7 @@ extern __declspec(data) s32 g_powers_before[8];            /* 0x800ff0c4: the po
 extern __declspec(data) void (*g_bone_effects[])(Item *item);   /* 0x800f39d4 */
 extern u16 g_parasite_before;
 extern s32 states_change(u32 states, s32 all, s32 how);
-extern u16 parasite_takes(Item *parasite, Item *item);
+extern s32 parasite_takes(Item *parasite, Item *item);
 extern void item_line_draw(u16 place, u16 how);
 extern void bag_place_after(s32 removed);
 extern void bone_strike(Actor *item, Actor *user);

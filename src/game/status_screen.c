@@ -55,7 +55,7 @@ void item_list_draw(u16 place, s32 how, Item *items, Item *with);
 u16 item_name_draw(Item *item, u16 x, u16 y, s32 look);
 void item_about_draw(Item *item, s32 how);
 u16 brand_fits(Item *with, Item *item);
-u16 parasite_takes(Item *parasite, Item *item);
+s32 parasite_takes(Item *parasite, Item *item);
 #define ITEMS_SPACE ((Item *)0x801eb800)
 #define SCREEN ((u16 *)0x801d9800)
 
@@ -485,7 +485,7 @@ u16 brand_fits(Item *with, Item *item) {
 }
 
 /* Can the parasite live on this item (0 = the player)? */
-u16 parasite_takes(Item *parasite, Item *item) {
+s32 parasite_takes(Item *parasite, Item *item) {
     u16 bits = item_use_bits(parasite);
     u16 bit;
     s32 made, result;
@@ -539,7 +539,10 @@ u16 parasite_takes(Item *parasite, Item *item) {
             if (both == other) {
                 return 1;
             }
-            if (both == ((other << 16) | ((u32)other >> 16))) {
+            /* the two ids the other way round */
+            result = other << 16;
+            other = ((u32)other >> 16) | result;
+            if (both == other) {
                 return 1;
             }
             return 0;
