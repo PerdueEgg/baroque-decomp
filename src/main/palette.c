@@ -18,11 +18,19 @@ void clut_fade_clear(ClutFade *fade);
 
 /* One step through a list of tables, over and over. */
 void clut_fade_through(ClutFade *self) {
-    s32 red_step, green_step, blue_step;
-    u16 *clut, *to;
-    s32 red, green, blue, to_red, to_green, to_blue;
-    s32 changed;
+    s32 blue_step;
+    s32 red_step;
+    u16 *to;
     u16 i;
+    u16 *clut;
+    s32 red;
+    s32 green;
+    s32 green_step;
+    s32 blue;
+    s32 to_red;
+    s32 to_green;
+    s32 to_blue;
+    s32 changed;
     if (self->first + self->count < 0x100) {
         i = (self->speed >> 8) & 0xff;
         if (i) {
@@ -42,8 +50,8 @@ void clut_fade_through(ClutFade *self) {
             self->count = 0;
             to = self->to.list[0];
         }
-        changed = 0;
         clut = g_cluts[self->first];
+        changed = 0;
         for (i = 0; i < 16; i++) {
             if (i) {
                 red = *clut & 0x1f;

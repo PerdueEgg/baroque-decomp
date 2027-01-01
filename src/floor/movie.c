@@ -3463,18 +3463,23 @@ u8 bits_get(u8 *bits, u16 which) {
 s32 bits_all_set(u8 *bits, s32 count) {
     s32 whole, i;
     u8 mask;
+    s32 left = (long)count;
     whole = count / 8;
-    count %= 8;
+    do {
+        count = left % 8;
+    } while (0);
     for (i = 0; i < whole; i++) {
         if (*bits != 0xff) {
             return 0;
         }
         bits++;
     }
-    mask = 0xff >> (8 - count);
-    if (*bits != mask) {
-        return 0;
-    }
+    mask = 0xff >> (8 - count) & 0xff;
+    do {
+        if (*bits != mask) {
+            return 0;
+        }
+    } while (0);
     return 1;
 }
 
@@ -4787,6 +4792,7 @@ void colors_store(u16 *from, s32 bank, s32 banks) {
 
 void colors_to_vram(u16 first, u16 *from, u16 count, s32 unused) {
     RECT area;
+    s32 data = (s32)from;
     s32 size;
     u16 x;
     s32 y, at;
@@ -4799,7 +4805,7 @@ void colors_to_vram(u16 first, u16 *from, u16 count, s32 unused) {
             area.y = y + 0x1f0;
             area.w = count;
             area.h = 1;
-            LoadImage(&area, from);
+            LoadImage(&area, (u16 *)data);
             return;
         }
         size = 0x100 - x;
@@ -4808,8 +4814,8 @@ void colors_to_vram(u16 first, u16 *from, u16 count, s32 unused) {
         area.y = y + 0x1f0;
         area.w = size;
         area.h = 1;
-        LoadImage(&area, from);
-        from += size;
+        LoadImage(&area, (u16 *)data);
+        data += size * 2;
         count -= (u16)size;
         first += (u16)size;
     }
@@ -4820,8 +4826,8 @@ void colors_to_vram(u16 first, u16 *from, u16 count, s32 unused) {
         area.y = y + 0x1f0;
         area.w = 256;
         area.h = size;
-        LoadImage(&area, from);
-        from += size << 8;
+        LoadImage(&area, (u16 *)data);
+        data += size << 9;
         y = (u16)((u32)y + size);
     }
     count &= 0xff;
@@ -4830,7 +4836,7 @@ void colors_to_vram(u16 first, u16 *from, u16 count, s32 unused) {
         area.y = y + 0x1f0;
         area.w = count;
         area.h = 1;
-        LoadImage(&area, from);
+        LoadImage(&area, (u16 *)data);
     }
 }
 
@@ -4841,11 +4847,13 @@ void letter_unpack(u16 *letters, s32 code) {
     Colors4 bank = letter_row_places;
     s32 add;
     s32 *to;
+    u32 place;
     u16 row, column;
     letters += code << 5;
     for (row = 0; row < 4; row++) {
-        to = (s32 *)title_letter_dots;
-        to += bank.v[row];
+        place = (u32)title_letter_dots;
+        place += bank.v[row] * 4;
+        to = (s32 *)place;
         for (column = 0; column < 8; column++) {
             dots = *letters;
             halves_swap((Actor *)&dots);

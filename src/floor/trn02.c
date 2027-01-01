@@ -280,7 +280,7 @@ void trn02_place_things(void) {
 void trn02_start(void) {
     Room *room;
     u16 *list;
-    u16 k, n;
+    u16 n;
     ThingsOf *more;
     scene_set_floor(0);
     if (!(g_story_flags & STORY_FLOOR_GOAL)) {
@@ -294,14 +294,14 @@ void trn02_start(void) {
         n = (g_region & 0xff) - 1;
         room_take(11, 0);
         list = trn02_lists[n];
-        k = 0;
+        more = 0;                           /* counts the rooms first */
         while (*list != 0xffff) {
             room_take(*list, 1);
-            if (k) {
+            if (more) {
                 room_get(*list)->flags &= 0xff8f;
             }
             list++;
-            k++;
+            more = (ThingsOf *)(u16)((u32)more + 1);
         }
         more = trn02_more[n];
         if (more) {
